@@ -1,0 +1,120 @@
+MOTION_TRACK — MINIMAL VERSION: ONE-WEEK PLAN
+Time budget: 3 hours per day, 21 hours total
+
+GOAL
+Build a portable C++20 camera application with:
+- Camera acquisition.
+- User-selected point tracking on a flat, textured target.
+- Separate acquisition and tracking workers.
+- Main-thread display with a tracking overlay.
+- Bounded queues and clean shutdown.
+- FPS, frame-age, and dropped-frame measurements.
+
+CODING RULES
+- Use explicit types; do not use auto.
+- Comment each meaningful code segment.
+- Keep camera backend selection inside CameraSource.
+- Keep window handling outside the backend.
+- Use standard C++20 threading and RAII.
+- Do not modify image pixels after publishing them to another thread.
+
+DAY 1 — ORGANIZE CAMERA ACQUISITION
+Tasks:
+1. Define Frame: image, frame ID, and steady-clock timestamp.
+2. Create CameraSource to encapsulate camera access.
+3. Keep preview and keyboard handling in backend_demo.
+4. Update CMake to build a backend library and demo executable.
+
+Completion check:
+The reorganized program captures and displays frames as before.
+
+DAY 2 — IMPLEMENT SPARSE OPTICAL FLOW
+Tasks:
+1. Convert incoming BGR frames to grayscale.
+2. Add target-region and point selection using OpenCV controls.
+3. Detect corners inside the target region.
+4. Track corners between frames using pyramidal Lucas-Kanade.
+5. Display tracked features and reject failed tracks.
+
+Completion check:
+Feature dots follow the printed target during moderate movement.
+
+DAY 3 — TRACK THE SELECTED POINT
+Tasks:
+1. Retain reference coordinates for tracked features.
+2. Estimate a reference-to-current homography using RANSAC.
+3. Transform the selected reference point.
+4. Draw a crosshair at its current position.
+5. Reject results with insufficient or inconsistent matches.
+6. Add a key to reset and select the target again.
+
+Completion check:
+The crosshair follows the target and disappears when tracking fails.
+
+DAY 4 — ADD ACQUISITION THREADING
+Tasks:
+1. Implement a small bounded frame queue.
+2. Protect queue access with a mutex and condition variable.
+3. Discard the oldest waiting frame when the queue is full.
+4. Move acquisition into a std::jthread.
+5. Give published frames stable, independently owned pixel storage.
+
+Completion check:
+Acquisition runs separately without corrupted frames or growing memory.
+
+DAY 5 — ADD TRACKING THREADING
+Tasks:
+1. Move tracking into a second std::jthread.
+2. Keep OpenCV window operations on the main thread.
+3. Send selection/reset commands safely to the tracking worker.
+4. Publish matching image/result pairs through a bounded channel.
+5. Keep tracker state owned exclusively by its worker.
+
+Completion check:
+Acquisition, tracking, and display run concurrently.
+Each overlay is drawn on its corresponding frame.
+
+DAY 6 — VERIFY SHUTDOWN AND PERFORMANCE
+Tasks:
+1. Use stop tokens and stop-aware waits or queue closure.
+2. Request stopping, wake waiting workers, and join them.
+3. Reject stale tracking results.
+4. Measure FPS, frame age, and dropped frames.
+5. Introduce artificial processing delays.
+6. Test target loss, camera failure, and repeated application runs.
+7. Document camera-read cancellation limitations.
+
+Completion check:
+Normal shutdown is clean.
+Overload keeps memory bounded and discards outdated work.
+Camera failures produce a clear error.
+
+DAY 7 — POLISH AND PRESENT
+Tasks:
+1. Fix outstanding correctness problems.
+2. Remove unnecessary code and clarify comments.
+3. Document Windows build and run commands.
+4. Explain thread responsibilities and image ownership.
+5. Record a short demonstration of tracking, loss, and overload.
+6. Commit and push the completed version.
+
+Completion check:
+The repository contains a reproducible demo and clear documentation.
+Only claim Linux support after building and testing on Linux.
+
+DAILY ROUTINE
+- 15 minutes: review progress and define today's acceptance check.
+- 2 hours: implement the main task.
+- 45 minutes: verify, fix problems, and commit working code.
+
+DEFER UNTIL AFTER THE MINIMAL VERSION
+- Qt interface.
+- Recording and replay.
+- IPC.
+- Automatic target reacquisition.
+- Automatic camera reconnection.
+- React, deep learning, stereo vision, and physical motor control.
+
+PRIORITY IF TIME RUNS SHORT
+Keep correct ownership, synchronization, bounded buffering, and shutdown.
+Reduce optional functionality rather than skip these foundations.

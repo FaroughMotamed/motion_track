@@ -1,0 +1,24 @@
+The smallest convincing version needs three threads: acquisition, tracking, and the main display thread. Keep the backend independent of Qt and operating-system details.
+1. Define a Frame structure.
+   Store the image, frame ID, and a std::chrono::steady_clock timestamp. Ensure pixels remain unchanged while other threads use them.
+2. Define an IFrameSource interface and CameraSource implementation.
+   Hide camera access behind open, read, and close operations. Keep Windows/Linux backend selection inside CameraSource.
+3. Implement a bounded frame channel.
+   Use a small BoundedChannel<Frame> with std::mutex and predicate-based waiting. Discard older waiting frames when full to prevent accumulating latency.
+4. Create an acquisition worker using std::jthread.
+   Read camera frames and publish them to the channel. Use std::stop_token for cooperative cancellation, with a documented strategy for blocking camera reads.
+5. Implement a standalone Tracker class.
+   Use sparse optical flow and RANSAC homography estimation to follow the selected point. Keep algorithm code separate from thread management.
+6. Create a tracking worker using std::jthread.
+   Consume frames in order and publish a TrackingResult containing coordinates, validity, source frame ID, and timestamp.
+7. Display consistent results on the main thread.
+   Initially use OpenCV’s preview window. Show each overlay on its matching image and invalidate stale results. Add Qt later.
+8. Add a small Pipeline class to own the components.
+   Coordinate start, stop, errors, and worker joining. Use RAII, explicit ownership, and enum class for states and failure reasons.
+9. Measure and verify behaviour.
+   Report FPS, latency, and dropped frames. Test slow processing, camera failure, and repeated start/stop to demonstrate bounded memory and clean shutdown.
+10. Document the design and demonstration.
+    Explain thread responsibilities, image ownership, overload policy, and measured performance. These support the modern C++, multithreading, image-processing, and architecture skills highlighted in PulseMedica’s previously reviewed postings.
+Use C++20 std::jthread and std::stop_token, plus standard-library synchronization and timing. We can use explicit types throughout—no auto required.
+
+Recording, IPC, React, and deep learning can wait. This smaller version already demonstrates the core engineering skills, provided its behaviour is reliable and measurable.

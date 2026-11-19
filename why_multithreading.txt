@@ -1,0 +1,53 @@
+WHY WE USE MULTITHREADING IN MOTION_TRACK
+
+1. Keep the interface responsive.
+   Camera reads and tracking can take time. Keeping window events,
+   keyboard input, and point selection on the main thread lets the
+   user interact while acquisition and processing run separately.
+
+2. Read camera frames independently of tracking.
+   A dedicated acquisition worker can continue reading frames while
+   the tracking worker processes an earlier image.
+
+3. Control processing backlog and latency.
+   A bounded queue connects acquisition to tracking. If tracking
+   falls behind, we discard older waiting frames so processing can
+   use recent input instead of accumulating an increasing delay.
+   Excessive frame skipping can hurt optical flow, so we measure it.
+
+4. Keep memory usage bounded.
+   Queue capacity limits how many frames wait for processing.
+   Multithreading alone does not provide this protection; the
+   bounded queue and its overflow policy do.
+
+5. Isolate recording delays when recording is added.
+   Encoding and disk writes can stall. A separate recording worker
+   and bounded queue prevent those operations from directly blocking
+   acquisition and tracking.
+
+6. Allow pipeline stages to overlap.
+   Acquisition, tracking, and display can make progress concurrently.
+   This can improve overall throughput, particularly when one stage
+   waits for camera input or disk operations.
+
+7. Demonstrate modern C++ concurrency skills.
+   The implementation uses C++20 std::jthread and std::stop_token,
+   along with mutexes, condition variables, explicit image ownership,
+   and coordinated shutdown.
+
+8. Make performance and failure behaviour measurable.
+   We can measure acquisition FPS, tracking FPS, frame age, queue
+   occupancy, and dropped frames independently. Artificial delays
+   help verify responsiveness and overload handling.
+
+IMPORTANT LIMITATION
+Multithreading does not automatically make tracking faster or guarantee
+real-time execution. Workers still compete for CPU resources. A
+single-threaded version is a useful baseline; the threaded version
+must justify its added complexity through measured behaviour.
+
+MINIMAL THREAD STRUCTURE
+- Main thread: preview, keyboard input, and point selection.
+- Acquisition worker: camera reads, frame IDs, and timestamps.
+- Tracking worker: optical flow, homography, and validity checks.
+- Optional recording worker: encoding and file writing.

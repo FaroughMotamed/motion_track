@@ -37,8 +37,9 @@ while (true){
         break;
         }
 
-        cv::Mat display_image = draw_detected_corners(frame.image); 
-        draw_fps(display_image, latest_fps);         // Add FPS without modifying the original camera image.
+        cv::Mat gray_image; // gray image for corner detection and optical flow
+        cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
+        draw_fps(display_image, latest_fps);         // Add FPS to the displayed frame
         cv::imshow(window_title, display_image);
 
         // Process GUI events and check for Esc.

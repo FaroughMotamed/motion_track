@@ -15,7 +15,7 @@ void draw_fps(cv::Mat& image, float fps){
     // Draw a black outline for readability.
     cv::putText(
         image, label, cv::Point{15, 35},
-        cv::FONT_HERSHEY_DUPLEX, 0.8,
+        cv::FONT_HERSHEY_COMPLEX, 0.8,
         cv::Scalar{0, 0, 0}, 4, cv::LINE_AA
     );
     
@@ -23,8 +23,8 @@ void draw_fps(cv::Mat& image, float fps){
     // Draw green text over the outline.
     cv::putText(
         image, label, cv::Point{15, 35},
-        cv::FONT_HERSHEY_DUPLEX, 0.8,
-        cv::Scalar{255, 0, 255}, 2, cv::LINE_AA
+        cv::FONT_HERSHEY_COMPLEX, 0.8,
+        cv::Scalar{255, 255, 0}, 2, cv::LINE_AA
     );
 
 }

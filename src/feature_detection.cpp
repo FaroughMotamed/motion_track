@@ -6,9 +6,9 @@
 #include <cstdint>
 
 
-cv::Mat draw_detected_corners(const cv::Mat& image){
+cv::Mat draw_detected_corners( cv::Mat& image, cv::Mat& gray_image){
 
-    cv::Mat gray_image; 
+    //cv::Mat gray_image; 
     cv::cvtColor(image, gray_image,  cv::COLOR_BGR2GRAY); // convert color image to gray for corner detection
 
     std::vector<cv::Point2f> corners;

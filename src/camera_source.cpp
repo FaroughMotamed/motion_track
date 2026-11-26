@@ -1,21 +1,33 @@
 #include <camera_source.hpp>
 #include <chrono>
+#include <iostream>
 
 
- 
-bool camera_source::open(int camera_index=0){
+bool camera_source::open(int camera_index){
 
     close();
-    const int backend= cv::CAPDSHOW; //windows frame type
+    const int backend= cv::CAP_DSHOW; //windows camera capture backend
     bool opened = camera_.open(camera_index, backend);
 
     if (opened){
+
+        camera_.set(cv::CAP_PROP_FRAME_WIDTH, 640);
+        camera_.set(cv::CAP_PROP_FRAME_HEIGHT, 480);
+
+        // Request 30 frames per second.
+        // bool fps_accepted = camera_.set(cv::CAP_PROP_FPS, 30.0);
+
+        // Print whether the backend accepted the request.
+        // std::cout << "30 FPS request accepted: " << (fps_accepted ? "yes" : "no") << '\n';
+
+        // Print the nominal FPS reported by the backend.
+        // std::cout << "Reported camera FPS: " << camera_.get(cv::CAP_PROP_FPS) << '\n';
 
         frame_num_=0;
         return true;
     }
     else{
-        return false
+        return false;
     }
 }
 
@@ -24,7 +36,7 @@ bool camera_source::read(Frame* output_frame_sturct){
 
    *output_frame_sturct = Frame{}; // init the Frame struct to be empty at start to avoid mixing with other frames.
 
-   if (!camera_.isOpen()){
+   if (!camera_.isOpened()){
     return false;
    }
 
@@ -34,7 +46,7 @@ bool camera_source::read(Frame* output_frame_sturct){
     }
 
    if (frame_captured.empty()){
-    retun false;
+    return false;
    }
 
    // fill the output frame structure

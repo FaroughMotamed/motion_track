@@ -10,13 +10,13 @@ class camera_source {
 
 public: 
 
-    bool open (camera_index =0);
+    bool open (int camera_index =0);
     void close ();
-    bool read(Frame& output);
+    bool read(Frame* output);
 
 private:
 
     uint64_t frame_num_{0};
-    cv::Videocapture camera_;
+    cv::VideoCapture camera_;
 
-}
+};

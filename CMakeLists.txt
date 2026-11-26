@@ -5,11 +5,15 @@ cmake_minimum_required(VERSION 3.20)
 project(motion_track VERSION 0.1.0 LANGUAGES CXX)
 
 # Locate the OpenCV modules required for image storage, display, and capture.
-find_package(OpenCV 4 REQUIRED COMPONENTS core highgui videoio)
+find_package(OpenCV 4 REQUIRED COMPONENTS core highgui videoio imgproc)
 
 # Build the demo executable from its source file.
 add_executable(motiontrack_demo
     apps/backend_demo/main.cpp
+    src/camera_source.cpp
+    src/feature_detection.cpp
+    src/fps_counter.cpp
+    src/image_overlay.cpp
 )
 
 # Require C++20 for this executable.
@@ -22,7 +26,8 @@ set_target_properties(motiontrack_demo PROPERTIES
 
 # Provide the directories containing OpenCV headers.
 target_include_directories(motiontrack_demo PRIVATE
-    ${OpenCV_INCLUDE_DIRS}
+"${CMAKE_CURRENT_SOURCE_DIR}/include"
+ ${OpenCV_INCLUDE_DIRS}
 )
 
 # Link the executable against the requested OpenCV libraries.

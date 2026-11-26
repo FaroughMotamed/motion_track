@@ -10,7 +10,7 @@
 struct Frame {
 
 cv::Mat  image;  
-int64_t num{0};  // frame number
+uint64_t num{0};  // frame number
 std::chrono::steady_clock::time_point received_at{}; // frame arrival time
 
 };

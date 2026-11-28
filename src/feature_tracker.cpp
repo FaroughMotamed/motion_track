@@ -23,6 +23,85 @@ void feature_tracker::detect_initial_features (cv::Mat& image){
 }
 
 
+void update_features_position (cv::Mat& image){
+
+    // check that there is prev image and prev points
+    if ( prev_gray_image_.empty() || prev_points_.empty() ){
+
+        return;
+    }
+
+    cv::Mat current_gray_image; 
+    cv::cvtColor(current_gray_image, image, cv::COLOR_BGR2GRAY); // convert new image to gray
+
+    std::vector<cv::Point2f>  current_points;  // get coordianted of next points
+    std::vector<usigned char> status_vec; // point ttacked or not
+    std::vector<float> error_vec; // tracking error estimates
+
+    // track the detected corners in the new image
+    cv::calcOptFlowPyrLK(prev_gray_image_,current_gray_image, prev_points_,  current_points, status_vec,   error_vec  );
+
+    std::vector<cv::Point2f> valid_points;
+    // Reject failed tracks and coordinates outside the image.
+    for (int index=0; index<current_points.size();index++){
+        if ( 
+
+             std::cout << "status[index]: " status[index] ;
+             status[index] != 0            &&
+             current_points[index].x   >=0 &&
+             current_points[index].y   >=0 &&
+             current_points[index].x   <= current_gray_image.col &&
+             current_points[index].y   <= current_gray_image.row &&)
+             {
+               valid_points.push_back(current_points[index]);
+             }
+    }
+
+    std::cout << "current_points.size(): " << current_points.size();
+    std::cout << "valid_points.size(): "   << valid_points.size();
+
+    // transfer the valid points into the class variable for tracking
+    prev_points_ = std::move(valid_points);
+
+
+    // replace the previous gray image for the next tracking
+    prev_gray_image_ = current_gray_image ;
+
+}
+
+std::vertor< cv::Point2float> retrrieve_points (){
+    return prev_points_;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
 
 
 

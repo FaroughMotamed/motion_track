@@ -48,11 +48,11 @@ while (true){
             tracker.update_features_position(frame.image);
         }
         else {
-        tracker.detect_initial_features(frame.image);   // Detect the corners, 
-                                                        // give gray image to tracker.prev_gray_image_, 
-                                                        // calc corners,
-                                                        // give them to tracker.prev_points_
-        reset_tracking = false;
+            tracker.detect_initial_features(frame.image);   // Detect the corners, 
+                                                            // give gray image to tracker.prev_gray_image_, 
+                                                            // calc corners,
+                                                            // give them to tracker.prev_points_
+            reset_tracking = false;
         }
 
 

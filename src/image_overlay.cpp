@@ -3,6 +3,7 @@
 #include <image_overlay.hpp>
 #include <opencv2/imgproc.hpp> // Provides putText.
 #include <string>             // Provides string and to_string.
+#include <cstdint>
 
 
 void draw_fps(cv::Mat& image, float fps){
@@ -29,6 +30,22 @@ void draw_fps(cv::Mat& image, float fps){
 
 }
 
+
+// Draw detected points on a frame.
+cv::Mat draw_tracking_points(cv::Mat& image,  std::vector<cv::Point2f>& points_vec){
+
+    cv::Mat display_image = image.clone(); // make indepdent image
+
+    // convert float point to integers and add them to image
+    for (cv::Point2f  corner: points_vec  ) {
+        cv::Point corner_coordinates{cvRound(corner.x), cvRound(corner.y) };
+
+        cv::circle( display_image,  corner, 3, cv::Scalar{0, 255, 0}, cv::FILLED,  cv::LINE_AA ); // add the corners to the original image
+    }
+
+    return display_image;
+
+}
 
 
 

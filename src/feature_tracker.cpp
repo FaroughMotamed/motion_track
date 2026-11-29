@@ -2,11 +2,12 @@
 #include <feature_tracker.hpp>
 #include <opencv2/imgproc.hpp>        // grayscale conversion and corners
 #include <opencv2/video/tracking.hpp> //  sparse optical flow
+#include <iostream>
 #include <utility> // std::move.
+#include <cstdint>
 
 
-
-void feature_tracker::detect_initial_features (cv::Mat& image){
+void  feature_tracker::detect_initial_features (cv::Mat& image){
     // this function detect initial corners to be compared with the next frames.
 
     // cv::Mat gray_image; 
@@ -23,7 +24,7 @@ void feature_tracker::detect_initial_features (cv::Mat& image){
 }
 
 
-void update_features_position (cv::Mat& image){
+void feature_tracker::update_features_position (cv::Mat& image){
 
     // check that there is prev image and prev points
     if ( prev_gray_image_.empty() || prev_points_.empty() ){
@@ -32,73 +33,45 @@ void update_features_position (cv::Mat& image){
     }
 
     cv::Mat current_gray_image; 
-    cv::cvtColor(current_gray_image, image, cv::COLOR_BGR2GRAY); // convert new image to gray
+    cv::cvtColor(image, current_gray_image, cv::COLOR_BGR2GRAY); // convert new image to gray
 
-    std::vector<cv::Point2f>  current_points;  // get coordianted of next points
-    std::vector<usigned char> status_vec; // point ttacked or not
+    std::vector<cv::Point2f>  current_points;  // get coordianted of next points using optical flow
+    std::vector<unsigned char> status_vec; // point tracked or not
     std::vector<float> error_vec; // tracking error estimates
 
     // track the detected corners in the new image
-    cv::calcOptFlowPyrLK(prev_gray_image_,current_gray_image, prev_points_,  current_points, status_vec,   error_vec  );
+    cv::calcOpticalFlowPyrLK(prev_gray_image_,current_gray_image, prev_points_,  current_points, status_vec,   error_vec  );
 
     std::vector<cv::Point2f> valid_points;
     // Reject failed tracks and coordinates outside the image.
-    for (int index=0; index<current_points.size();index++){
+    for (uint64_t index=0; index<current_points.size(); index++){
+        // std::cout << "status[index]: " << static_cast<int>(status_vec[index])<< std::endl;
         if ( 
-
-             std::cout << "status[index]: " status[index] ;
-             status[index] != 0            &&
+             static_cast<int>(status_vec[index]) != 0  &&
              current_points[index].x   >=0 &&
              current_points[index].y   >=0 &&
-             current_points[index].x   <= current_gray_image.col &&
-             current_points[index].y   <= current_gray_image.row &&)
+             current_points[index].x   < static_cast<float> (current_gray_image.cols) &&
+             current_points[index].y   < static_cast<float> (current_gray_image.rows) 
+            )
              {
+               // std::cout << "passed the if statement in update feature selection"  << std::endl;
                valid_points.push_back(current_points[index]);
              }
     }
 
-    std::cout << "current_points.size(): " << current_points.size();
-    std::cout << "valid_points.size(): "   << valid_points.size();
+    //std::cout << "current_points.size(): " << current_points.size();
+    std::cout << "Number of valid points: "   << valid_points.size() << std::endl;
 
     // transfer the valid points into the class variable for tracking
     prev_points_ = std::move(valid_points);
 
-
-    // replace the previous gray image for the next tracking
+    // replace the previous gray image with new frame to update tracking
     prev_gray_image_ = current_gray_image ;
 
 }
 
-std::vertor< cv::Point2float> retrrieve_points (){
+const std::vector< cv::Point2f>& feature_tracker::retrieve_tracking_points (){
     return prev_points_;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 

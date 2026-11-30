@@ -1,3 +1,0 @@
-E:/motion_track/build-mingw/CMakeFiles/motiontrack_demo.dir
-E:/motion_track/build-mingw/CMakeFiles/edit_cache.dir
-E:/motion_track/build-mingw/CMakeFiles/rebuild_cache.dir

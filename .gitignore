@@ -1,0 +1,50 @@
+# CMake build directories
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+
+# Generated CMake files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+install_manifest.txt
+compile_commands.json
+/Makefile
+/build.ninja
+/.ninja_deps
+/.ninja_log
+
+# Machine-specific CMake settings
+CMakeUserPresets.json
+
+# Compiled object files and libraries
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Executables and debugging files
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.idb
+
+# Compiler-generated dependency and precompiled-header files
+*.d
+*.pch
+*.gch
+
+# IDE-generated files
+.vs/
+*.user
+*.suo
+
+# Generated recordings
+/recordings/

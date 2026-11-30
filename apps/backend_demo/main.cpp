@@ -6,8 +6,12 @@
 #include <Frame.hpp>    
 #include <fps_counter.hpp>               //  error messages.
 #include <opencv2/imgproc.hpp> // Provides putText.
+#include <opencv2/highgui.hpp>
 #include <image_overlay.hpp>
 #include <feature_tracker.hpp>
+#include <target_selection.hpp>
+
+
 
 
 
@@ -43,6 +47,7 @@ while (true){
         // cv::Mat gray_image; // gray image for corner detection and optical flow
         // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
 
+        std::vector<cv::Point2f> computed_hull= select_target_hull(frame.image);
 
         if (!reset_tracking){
             tracker.update_features_position(frame.image);

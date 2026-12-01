@@ -4,4 +4,4 @@
 #include <vector>
 
 
-std::vector<cv::Point2f> select_target_hull(cv::Mat& image);
+std::vector<cv::Point> select_target_hull(cv::Mat& image);

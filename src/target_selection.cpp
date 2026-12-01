@@ -15,7 +15,7 @@ namespace {
             return;
         };
 
-        std::vector<cv::Point2f>*   points = static_cast<std::vector<cv::Point2f>*> (hold_click_coord_vec);
+        std::vector<cv::Point>*   points = static_cast<std::vector<cv::Point>*> (hold_click_coord_vec);
 
         //points->push_back(cv::Point2f{x,y});
         points->emplace_back(x,y);
@@ -25,17 +25,19 @@ namespace {
 
 
 //function to get the clicked points and calculate the hull
-std::vector<cv::Point2f> select_target_hull(cv::Mat& image){
+std::vector<cv::Point> select_target_hull(cv::Mat& image){
 
     std::string window_name="Select Target: ";
 
     // separate the selected points and the computed hull
-    std::vector<cv::Point2f> clicked_points;
-    std::vector<cv::Point2f> computed_hull;
-    cv::Mat preview_image; 
+    std::vector<cv::Point> clicked_points;
+    std::vector<cv::Point> computed_hull;
+
+    cv::Mat preview_image = image.clone(); // make indepdent image for getting target points
 
     cv::namedWindow(window_name, cv::WINDOW_AUTOSIZE);
 
+    // register callback for mouse events
     cv::setMouseCallback(
         window_name,
         handle_click_event,
@@ -49,8 +51,6 @@ std::vector<cv::Point2f> select_target_hull(cv::Mat& image){
         // if there is a new click, then re-draw the points on a fresh copy of the original image.
         if (click_changed){
 
-            preview_image = image.clone();
-            
             // re-draw the points
             for ( cv::Point point : clicked_points) {
                 cv::circle( preview_image, point, 4, cv::Scalar{0, 255, 0}, cv::FILLED, cv::LINE_AA );
@@ -68,8 +68,7 @@ std::vector<cv::Point2f> select_target_hull(cv::Mat& image){
 
         // Show the resulting polygon.
         if (computed_hull.size() >= 3) {
-            std::vector<std::vector<cv::Point2f>> contours{computed_hull};  // polygon needs a vector of vectors to draw mulptiple polygons. 
-                                                                          // we have only one.
+            std::vector<std::vector<cv::Point>> contours{computed_hull};  // polygon needs a vector of vectors to draw mulptiple polygons, we have only one.
             cv::polylines( preview_image, contours, true, cv::Scalar{255, 220, 0}, 2, cv::LINE_AA
             );
         }
@@ -115,7 +114,7 @@ std::vector<cv::Point2f> select_target_hull(cv::Mat& image){
 
         if ( (key== 13 || key==10) &&
             computed_hull.size()>=3 &&
-            cv::contourArea(computed_hull) >0 ){
+            cv::contourArea(computed_hull) >1 ){
 
                 break;
             }

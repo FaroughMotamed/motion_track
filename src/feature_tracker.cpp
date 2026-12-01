@@ -7,11 +7,32 @@
 #include <cstdint>
 
 
-void  feature_tracker::detect_initial_features (cv::Mat& image){
+void  feature_tracker::detect_initial_features (cv::Mat& image,  std::vector<cv::Point>& target_hull){
     // this function detect initial corners to be compared with the next frames.
+
+    // clear previous points
+    prev_points_.clear();
+    prev_gray_image_.release();
 
     // cv::Mat gray_image; 
     cv::cvtColor(image, prev_gray_image_,  cv::COLOR_BGR2GRAY); // convert color image to gray for corner detection
+
+    // generate a convex mask_hull based on the computed convex hull from mouse clicks.
+    // Then apply the mask_hull to a fully black frame and use that frame as the final mask
+    // for tracking points within the initial image.
+
+    std::vector<cv::Point> mask_hull; // mask_hull with interger points.
+    mask_hull.reserve(target_hull.size());
+
+    // convert float points to integer points needed for masking
+    for ( cv::Point2f  point : target_hull) {
+        mask_hull.emplace_back(static_cast<int>(point.x),static_cast<int>(point.y));
+    }
+
+    // apply the mask to a black frame and make a white convex hull on a black frame.
+    cv::Mat mask= cv::Mat::zeros(image.size(),  CV_8UC1); // black one channel frame
+    cv::fillConvexPoly(mask, mask_hull, 255); // apply a while convex hull on a black frame
+                                              // The function updates the black frame with a white covex hull
 
     // configure the count, quality threshold, spacing, later make a global config header for this parameters
     constexpr float    quality_threshold{0.01f};
@@ -19,7 +40,7 @@ void  feature_tracker::detect_initial_features (cv::Mat& image){
     constexpr uint16_t max_corners{200};
 
     // detect initial corners
-    cv::goodFeaturesToTrack(prev_gray_image_, prev_points_,  max_corners, quality_threshold,  min_distance ); 
+    cv::goodFeaturesToTrack(prev_gray_image_, prev_points_,  max_corners, quality_threshold,  min_distance, mask ); 
 
 }
 

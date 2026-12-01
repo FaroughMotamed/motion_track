@@ -9,7 +9,7 @@ class feature_tracker {
 
     public:
 
-    void detect_initial_features(cv::Mat& frame, std::vector<cv::Point2f>& target_hull); // detect initial corners for tracking
+    void detect_initial_features(cv::Mat& frame, std::vector<cv::Point>& target_hull); // detect initial corners for tracking
     void update_features_position(cv::Mat& next_frame); // update features position using next BGR frame 
     const std::vector<cv::Point2f>& retrieve_tracking_points();  // return corner positions of the current gray image
 

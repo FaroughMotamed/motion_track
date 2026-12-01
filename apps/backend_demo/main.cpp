@@ -47,16 +47,18 @@ while (true){
         // cv::Mat gray_image; // gray image for corner detection and optical flow
         // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
 
-        std::vector<cv::Point2f> computed_hull= select_target_hull(frame.image);
+       
 
         if (!reset_tracking){
             tracker.update_features_position(frame.image);
         }
         else {
-            tracker.detect_initial_features(frame.image);   // Detect the corners, 
-                                                            // give gray image to tracker.prev_gray_image_, 
-                                                            // calc corners,
-                                                            // give them to tracker.prev_points_
+
+            std::vector<cv::Point> computed_hull= select_target_hull(frame.image);
+            tracker.detect_initial_features(frame.image, computed_hull);   // Detect the corners, 
+                                                                            // give gray image to tracker.prev_gray_image_, 
+                                                                            // calc corners,
+                                                                            // give them to tracker.prev_points_
             reset_tracking = false;
         }
 

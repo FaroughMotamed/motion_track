@@ -10,7 +10,7 @@
 #include <image_overlay.hpp>
 #include <feature_tracker.hpp>
 #include <target_selection.hpp>
-
+#include <movement_estimator.hpp>
 
 
 
@@ -18,6 +18,7 @@
 int main(){
 
 camera_source cam_src;
+movement_estimator  move_estimator;
 
 if (!cam_src.open(0)){
     std::cerr << " Could not open camera " << std::endl;
@@ -47,15 +48,13 @@ while (true){
         // cv::Mat gray_image; // gray image for corner detection and optical flow
         // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
 
-       
-
         if (!reset_tracking){
             tracker.update_features_position(frame.image);
         }
         else {
 
             std::vector<cv::Point> computed_hull= select_target_hull(frame.image);
-            tracker.detect_initial_features(frame.image, computed_hull);   // Detect the corners, 
+            tracker.detect_initial_features(frame.image, computed_hull);    // Detect the corners, 
                                                                             // give gray image to tracker.prev_gray_image_, 
                                                                             // calc corners,
                                                                             // give them to tracker.prev_points_
@@ -64,6 +63,7 @@ while (true){
 
 
         std::vector<cv::Point2f> detected_corners = tracker.retrieve_tracking_points(); 
+        motion_result move_result= move_estimator.movement_direction(detected_corners);
         cv::Mat display_image= draw_tracking_points(frame.image, detected_corners); // plot tracking corners on the frame.
         draw_fps(display_image, latest_fps);         // Add FPS to the displayed frame
         cv::imshow(window_title, display_image);     // show displayed frame

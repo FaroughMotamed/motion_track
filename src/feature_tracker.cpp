@@ -26,7 +26,7 @@ void  feature_tracker::detect_initial_features (cv::Mat& image,  std::vector<cv:
 
     // convert float points to integer points needed for masking
     for ( cv::Point2f  point : target_hull) {
-        mask_hull.emplace_back(static_cast<int>(point.x),static_cast<int>(point.y));
+        mask_hull.push_back(cv::Point{cvRound(point.x), cvRound(point.y)});
     }
 
     // apply the mask to a black frame and make a white convex hull on a black frame.
@@ -71,8 +71,8 @@ void feature_tracker::update_features_position (cv::Mat& image){
              static_cast<int>(status_vec[index]) != 0  &&
              current_points[index].x   >=0 &&
              current_points[index].y   >=0 &&
-             current_points[index].x   < static_cast<float> (current_gray_image.cols) &&
-             current_points[index].y   < static_cast<float> (current_gray_image.rows) 
+             current_points[index].x   < (current_gray_image.cols) &&
+             current_points[index].y   < (current_gray_image.rows) 
             )
              {
                // std::cout << "passed the if statement in update feature selection"  << std::endl;
@@ -81,7 +81,7 @@ void feature_tracker::update_features_position (cv::Mat& image){
     }
 
     //std::cout << "current_points.size(): " << current_points.size();
-    std::cout << "Number of valid points: "   << valid_points.size() << std::endl;
+    //std::cout << "Number of valid points: "   << valid_points.size() << std::endl;
 
     // transfer the valid points into the class variable for tracking
     prev_points_ = std::move(valid_points);

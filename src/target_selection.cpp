@@ -2,6 +2,7 @@
 #include <target_selection.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
+#include <iostream>
 
 namespace {
 
@@ -17,7 +18,9 @@ namespace {
 
         std::vector<cv::Point>*   points = static_cast<std::vector<cv::Point>*> (hold_click_coord_vec);
 
-        //points->push_back(cv::Point2f{x,y});
+        std::cout << "clicked points->size(): " << (points->size())+1 << std::endl;
+
+        //points->push_back(cv::Point{x,y});
         points->emplace_back(x,y);
         click_changed=true;
     };
@@ -45,15 +48,15 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
     );
 
 
-    // get points and draw them within a while loop
+    // Get points and draw them within a while loop
     while (true){
 
-        // if there is a new click, then re-draw the points on a fresh copy of the original image.
+        // if there is a new click, then re-draw the points
         if (click_changed){
 
             // re-draw the points
             for ( cv::Point point : clicked_points) {
-                cv::circle( preview_image, point, 4, cv::Scalar{0, 255, 0}, cv::FILLED, cv::LINE_AA );
+                cv::circle( preview_image,  point, 4, cv::Scalar{0, 255, 0}, cv::FILLED, cv::LINE_AA );
             }
             click_changed =false;
         }
@@ -61,6 +64,7 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
         // now calculate the convex hull in this section from the vector of points
         // Recalculate the hull from the current set of clicks.
         computed_hull.clear();
+      
 
         if (clicked_points.size() >= 3) {
             cv::convexHull(clicked_points, computed_hull);
@@ -68,14 +72,9 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
 
         // Show the resulting polygon.
         if (computed_hull.size() >= 3) {
+            
             std::vector<std::vector<cv::Point>> contours{computed_hull};  // polygon needs a vector of vectors to draw mulptiple polygons, we have only one.
-            cv::polylines( preview_image, contours, true, cv::Scalar{255, 220, 0}, 2, cv::LINE_AA
-            );
-        }
-
-        // Show each clicked boundary point.
-        for (cv::Point point : clicked_points) {
-            cv::circle(preview_image, point, 4, cv::Scalar{0, 255, 0}, cv::FILLED, cv::LINE_AA);
+            cv::polylines( preview_image, contours, true, cv::Scalar{255, 220, 0}, 2, cv::LINE_AA);
         }
 
         // Display brief selection instructions.
@@ -90,17 +89,6 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
             cv::LINE_AA
         );
 
-        // Display brief selection instructions.
-        cv::putText(
-            preview_image,
-            "Click boundary | Enter: confirm | R: clear | Esc: cancel",
-            cv::Point{10, 25},
-            cv::FONT_HERSHEY_SIMPLEX,
-            0.5,
-            cv::Scalar{0, 255, 255},
-            1,
-            cv::LINE_AA
-        );
 
         cv::imshow(window_name, preview_image);
 
@@ -131,6 +119,16 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
     // Unregister the callback before its point collection leaves scope.
     cv::setMouseCallback(window_name, nullptr, nullptr);
     cv::destroyWindow(window_name);
+
+    // Convert floating-point hull coordinates to integer drawing coordinates.
+    std::vector<cv::Point> drawing_hull;
+    drawing_hull.reserve(computed_hull.size());
+
+    for (const cv::Point2f& point : computed_hull) {
+        drawing_hull.push_back(
+            cv::Point{cvRound(point.x), cvRound(point.y)}
+        );
+    }
 
     return computed_hull;
 

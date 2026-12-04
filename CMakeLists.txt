@@ -16,6 +16,7 @@ add_executable(motiontrack_demo
     src/image_overlay.cpp
     src/feature_tracker.cpp
     src/target_selection.cpp
+    src/movement_estimator.cpp
 )
 
 # Require C++20 for this executable.

@@ -120,15 +120,6 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
     cv::setMouseCallback(window_name, nullptr, nullptr);
     cv::destroyWindow(window_name);
 
-    // Convert floating-point hull coordinates to integer drawing coordinates.
-    std::vector<cv::Point> drawing_hull;
-    drawing_hull.reserve(computed_hull.size());
-
-    for (const cv::Point2f& point : computed_hull) {
-        drawing_hull.push_back(
-            cv::Point{cvRound(point.x), cvRound(point.y)}
-        );
-    }
 
     return computed_hull;
 

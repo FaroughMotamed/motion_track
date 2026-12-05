@@ -66,6 +66,7 @@ while (true){
         motion_result move_result= move_estimator.movement_direction(detected_corners);
         cv::Mat display_image= draw_tracking_points(frame.image, detected_corners); // plot tracking corners on the frame.
         draw_fps(display_image, latest_fps);         // Add FPS to the displayed frame
+        draw_move_direction(display_image,detected_corners, move_result  ); // draw movement labels
         cv::imshow(window_title, display_image);     // show displayed frame
 
         // Process GUI events and check for Esc.

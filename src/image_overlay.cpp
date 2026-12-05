@@ -1,8 +1,9 @@
 
-#include <opencv2/core.hpp> // Provides cv::Mat.
+#include <opencv2/core.hpp>       // Provides cv::Mat.
 #include <image_overlay.hpp>
-#include <opencv2/imgproc.hpp> // Provides putText.
-#include <string>             // Provides string and to_string.
+#include <opencv2/imgproc.hpp>    // Provides putText.
+#include <movement_estimator.hpp> //provides struct, enum types
+#include <string>                 // Provides string and to_string.
 #include <cstdint>
 
 
@@ -47,7 +48,95 @@ cv::Mat draw_tracking_points(cv::Mat& image,  std::vector<cv::Point2f>& points_v
 
 }
 
+namespace{
 
+ void draw_lable(cv::Mat & img, std::string  str, cv::Rect bounds){
+
+
+    // Measure the label for accurate placement.
+    constexpr double font_scale{0.6};
+    //constexpr int gap{12};
+    int baseline{0};
+    cv::Point plot_coordinates{};
+
+    const cv::Size text_size = cv::getTextSize(
+        str,
+        cv::FONT_HERSHEY_DUPLEX,
+        font_scale,
+        1,
+        &baseline);
+    
+    // Calculate excat coordiantes for text placement
+    if (str == "TOP") {
+        int x = bounds.x + bounds.width/2 -  text_size.width/2;
+        int y = bounds.y - text_size.height;
+        plot_coordinates = cv::Point{x,y};
+    }
+
+    if (str == "BOTTOM") {
+        int x = bounds.x + bounds.width/2 - text_size.width/2;
+        int y = bounds.y + bounds.height + text_size.height;
+        plot_coordinates = cv::Point{x,y};
+    }
+
+    if (str == "LEFT") {
+        int x = bounds.x  -  text_size.width;
+        int y = bounds.y + bounds.height/2 - text_size.height;
+        plot_coordinates = cv::Point{x,y};
+
+    }
+
+    if (str == "RIGHT") {
+        int x = bounds.x  + bounds.width ;
+        int y = bounds.y + bounds.height/2 - text_size.height/2;
+        plot_coordinates = cv::Point{x,y};
+    }
+
+
+    // Draw a dark outline for contrast.
+    cv::putText(
+        img, str, plot_coordinates,
+        cv::FONT_HERSHEY_DUPLEX, font_scale,
+        cv::Scalar{0, 0, 0}, 3, cv::LINE_AA
+    );
+
+    // Draw yellow text over the outline.
+    cv::putText(
+        img, str, plot_coordinates,
+        cv::FONT_HERSHEY_DUPLEX, font_scale,
+        cv::Scalar{0, 0, 255}, 1, cv::LINE_AA
+    );
+    }
+
+}
+
+
+
+
+void draw_move_direction (cv::Mat& image, std::vector<cv::Point2f>& points, motion_result & move_result){
+
+    // create the rectangle surrounding the object to 
+    // draw direction tags around it
+    std::vector<cv::Point2f> hull;
+    cv::convexHull(points, hull);
+    cv::Rect bounds = cv::boundingRect(hull); // it returns:  x, y, width, height
+
+
+    if (move_result.vertical_dirc == vertical_direction::top){
+         draw_lable(image, "TOP", bounds);
+    }
+    else if(move_result.vertical_dirc == vertical_direction::bottom){
+         draw_lable(image, "BOTTOM", bounds);
+    }
+
+    if (move_result.horizental_dirc == horizental_direction::left){
+         draw_lable(image, "LEFT", bounds);
+    }
+    else if(move_result.horizental_dirc == horizental_direction::right){
+         draw_lable(image, "RIGHT", bounds);
+    }
+
+}
 
 
 

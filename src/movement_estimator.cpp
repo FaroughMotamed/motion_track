@@ -20,8 +20,10 @@ motion_result movement_estimator::movement_direction(std::vector<cv::Point2f> &p
 
     // calculate new convex hull. new poits obtained from optical flow
     std::vector<cv::Point2f> hull;
-    cv::convexHull(points, hull);
-
+    if (points.size() >= 3) {
+            cv::convexHull(points, hull);
+        }
+    
     // the hull is invalid if it has less than 3 points
     if (hull.size()< 3){
         reset();

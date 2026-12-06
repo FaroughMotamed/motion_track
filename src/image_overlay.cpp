@@ -118,9 +118,11 @@ void draw_move_direction (cv::Mat& image, std::vector<cv::Point2f>& points, moti
     // create the rectangle surrounding the object to 
     // draw direction tags around it
     std::vector<cv::Point2f> hull;
-    cv::convexHull(points, hull);
-    cv::Rect bounds = cv::boundingRect(hull); // it returns:  x, y, width, height
-
+     cv::Rect bounds{};
+    if (points.size() >= 3) {
+        cv::convexHull(points, hull);
+        bounds = cv::boundingRect(hull); // it returns:  x, y, width, height
+        }
 
     if (move_result.vertical_dirc == vertical_direction::top){
          draw_lable(image, "TOP", bounds);

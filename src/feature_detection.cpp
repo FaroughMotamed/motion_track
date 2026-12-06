@@ -14,9 +14,9 @@ cv::Mat draw_detected_corners( cv::Mat& image, cv::Mat& gray_image){
     std::vector<cv::Point> corners;
 
     // configure the count, quality threshold, spacing
-    constexpr float    quality_threshold{0.01f};
+    constexpr float    quality_threshold{0.05f};
     constexpr uint8_t  min_distance{10};
-    constexpr uint16_t max_corners{200};
+    constexpr uint16_t max_corners{100};
 
     // detect corners
     cv::goodFeaturesToTrack(gray_image, corners,  max_corners, quality_threshold,  min_distance );

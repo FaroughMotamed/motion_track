@@ -1,0 +1,18 @@
+
+Recording receives the frame after all overlays have been drawn,
+so playback includes the hull, center, movement direction, and FPS.
+
+2. Define how the threads behave
+    We will implement these rules:
+    1. No camera at startup: acquisition retries periodically. 
+    The main thread displays “No camera is detected” and still checks for Esc.
+    2. First valid frame: the main thread initializes processing.
+    3. Camera disconnects: acquisition retries; tracking pauses and its previous-frame history is reset.
+    4. Camera reconnects: processing starts a new tracking session. 
+    We should request target selection again rather than reuse points from an unrelated previous image.
+    5. Recording falls behind: a bounded queue prevents unlimited memory growth. 
+    We will count and report dropped recording frames.
+    6. Esc: acquisition stops, the main loop finishes, the recording queue closes,
+    and the recording worker finishes its pending frames and finalizes the file.
+
+A processing loop must pause tracking, not stop handling window events. Otherwise Esc and window interaction would stop working when the camera disappears.

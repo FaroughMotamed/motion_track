@@ -62,12 +62,12 @@ motion_result movement_estimator::movement_direction(std::vector<cv::Point2f> &p
             return result;
         }
 
-    
     // calculate movement direction
-    if ( result.center.x - prev_center_.x  >  min_pix_threshold ) {result.horizental_dirc=horizental_direction::right; std::cout << "MOVED RIGHT" << std::endl;};
-    if ( result.center.x - prev_center_.x  <- min_pix_threshold ) {result.horizental_dirc=horizental_direction::left; std::cout << "MOVED LEFT" << std::endl;};
-    if ( result.center.y - prev_center_.y  >  min_pix_threshold ) {result.vertical_dirc=vertical_direction::bottom; std::cout << "MOVED BOTTOM" << std::endl;};
-    if ( result.center.y - prev_center_.y  <- min_pix_threshold ) {result.vertical_dirc=vertical_direction::top; std::cout << "MOVED TOP" << std::endl;};
+    if ( result.center.x - prev_center_.x  >  min_pix_threshold ) {result.horizental_dirc=horizental_direction::right; /*std::cout << "MOVED RIGHT" << std::endl;*/};
+    if ( result.center.x - prev_center_.x  <- min_pix_threshold ) {result.horizental_dirc=horizental_direction::left; /*std::cout << "MOVED LEFT" << std::endl;*/};
+    if ( result.center.y - prev_center_.y  >  min_pix_threshold ) {result.vertical_dirc=vertical_direction::bottom; /*std::cout << "MOVED BOTTOM" << std::endl;*/};
+    if ( result.center.y - prev_center_.y  <- min_pix_threshold ) {result.vertical_dirc=vertical_direction::top; /*std::cout << "MOVED TOP" << std::endl;*/};
+    
 
     // update center 
     prev_center_ = result.center;

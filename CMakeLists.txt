@@ -18,6 +18,7 @@ add_executable(motiontrack_demo
     src/target_selection.cpp
     src/movement_estimator.cpp
     src/latest_frame_buffer.cpp
+    src/frame_aquisition.cpp
 )
 
 # Require C++20 for this executable.

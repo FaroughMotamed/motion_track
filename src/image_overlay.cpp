@@ -13,7 +13,7 @@ void draw_fps(cv::Mat& image, float fps){
     int displayed_fps = static_cast<int>(fps); // cast to int
     std::string label{};
 
-    if (displayed_fps == 0){
+    if (displayed_fps <=1){
          label = "FPS: --";
     }
     else{

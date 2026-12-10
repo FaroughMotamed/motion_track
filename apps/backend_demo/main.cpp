@@ -77,6 +77,11 @@ while (true){
                                                                                 // calc corners,
                                                                                 // give them to tracker.prev_points_
                 reset_tracking = false;
+                // reset init condition for FPS calculation
+                time_p1 = std::chrono::steady_clock::now();
+                init_frame_counter=0;
+                processed_frame_counter=0;
+                latest_fps=0;
             }
         
 

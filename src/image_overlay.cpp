@@ -7,6 +7,29 @@
 #include <cstdint>
 #include <iostream>
 
+cv::Mat create_camera_lost_image()
+{
+    // Create a black, three-channel image.
+    cv::Mat image(
+        480,
+        640,
+        CV_8UC3,
+        cv::Scalar{0, 0, 0});
+
+    // Draw the status message.
+    cv::putText(
+        image,
+        "Camera is lost",
+        cv::Point{160, 240},
+        cv::FONT_HERSHEY_SIMPLEX,
+        0.8,
+        cv::Scalar{0, 0, 255},
+        2,
+        cv::LINE_AA);
+
+    // Return the image by value.
+    return image;
+}
 
 void draw_fps(cv::Mat& image, float fps){
 

@@ -27,6 +27,7 @@ latest_frame_buffer frame_buffer;
 std::stop_source stop_source;
 std::stop_token stop_token= stop_source.get_token();
 int cam_index =0;
+std::atomic<bool> camera_connected_flag{false};
 
 movement_estimator  move_estimator;
 
@@ -37,7 +38,7 @@ if (!cam_src.open(0)){
 }
 */
 
-// nitial frame info needed in the code
+// variables needed in the code
 Frame frame{};
 int exit_code =0;
 std::chrono::steady_clock::time_point time_p1= std::chrono::steady_clock::now(); 
@@ -51,7 +52,7 @@ std::string window_title=" Motion Track Demo";
 //cv::namedWindow(window_title, cv::WINDOW_NORMAL);
 
 // this thread keeps trying to get camera frames and send them into frame_buffer;
-std::thread aquisition_thread(frame_aquisition, std::ref(frame_buffer), std::ref(cam_src), stop_token, cam_index  );
+std::thread aquisition_thread(frame_aquisition, std::ref(frame_buffer), std::ref(cam_src), stop_token, cam_index ,std::ref(camera_connected_flag) );
 
 while (true){
         /*
@@ -64,38 +65,47 @@ while (true){
         // cv::Mat gray_image; // gray image for corner detection and optical flow
         // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
 
-        bool frame_available = frame_buffer.try_take(frame);
-        
-        if (frame_available){
-            if (!reset_tracking){
-                tracker.update_features_position(frame.image);
-            }
-            else {
-                std::vector<cv::Point> computed_hull= select_target_hull(frame.image);
-                tracker.detect_initial_features(frame.image, computed_hull);    // Detect the corners, 
-                                                                                // give gray image to tracker.prev_gray_image_, 
-                                                                                // calc corners,
-                                                                                // give them to tracker.prev_points_
-                reset_tracking = false;
-                // reset init condition for FPS calculation
-                time_p1 = std::chrono::steady_clock::now();
-                init_frame_counter=0;
-                processed_frame_counter=0;
-                latest_fps=0;
-            }
-        
+        if (!camera_connected_flag.load()){
 
-            std::vector<cv::Point2f> detected_corners = tracker.retrieve_tracking_points(); 
-            motion_result move_result= move_estimator.movement_direction(detected_corners);
-            cv::Mat display_image= draw_tracking_points(frame.image, detected_corners); // plot tracking corners on the frame.
+            cv::imshow(window_title, create_camera_lost_image);
+        }
+        else
+        {
+            bool frame_available = frame_buffer.try_take(frame);
             
-            draw_move_direction(display_image,detected_corners, move_result  ); // draw movement labels
+            if (frame_available){
+        
+                if (!reset_tracking){
+                    tracker.update_features_position(frame.image);
+                }
+                else {
+                    std::vector<cv::Point> computed_hull= select_target_hull(frame.image);
+                    tracker.detect_initial_features(frame.image, computed_hull);    // Detect the corners, 
+                                                                                    // give gray image to tracker.prev_gray_image_, 
+                                                                                    // calc corners,
+                                                                                    // give them to tracker.prev_points_
+                    reset_tracking = false;
+                    // reset init condition for FPS calculation
+                    time_p1 = std::chrono::steady_clock::now();
+                    init_frame_counter=0;
+                    processed_frame_counter=0;
+                    latest_fps=0;
+                }
+            
 
-            ++processed_frame_counter;
-            fps_calculator(time_p1, init_frame_counter, processed_frame_counter, latest_fps); // this function prints the FPS
-            draw_fps(display_image, latest_fps);         // Add FPS to the displayed frame
+                std::vector<cv::Point2f> detected_corners = tracker.retrieve_tracking_points(); 
+                motion_result move_result= move_estimator.movement_direction(detected_corners);
+                cv::Mat display_image= draw_tracking_points(frame.image, detected_corners); // plot tracking corners on the frame.
+                
+                draw_move_direction(display_image,detected_corners, move_result  ); // draw movement labels
 
-            cv::imshow(window_title, display_image);     // show displayed frame
+                ++processed_frame_counter;
+                fps_calculator(time_p1, init_frame_counter, processed_frame_counter, latest_fps); // this function prints the FPS
+                draw_fps(display_image, latest_fps);         // Add FPS to the displayed frame
+
+                cv::imshow(window_title, display_image);     // show displayed frame
+
+            }
 
         };
 

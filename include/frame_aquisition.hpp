@@ -3,6 +3,7 @@
 #include <latest_frame_buffer.hpp>
 #include <camera_source.hpp>
 #include <stop_token>
+#include <atomic>
 
 
 // the idea is to use this ufnction inside a thread and try taking a frame every 1 second until the camera connects.
@@ -15,4 +16,5 @@
 void frame_aquisition (latest_frame_buffer& frame_buffer, 
                         camera_source& cam_src, 
                         std::stop_token stop_token, 
-                        int cam_index );
+                        int cam_index , 
+                        std::atomic<bool> & camera_connected_flag);

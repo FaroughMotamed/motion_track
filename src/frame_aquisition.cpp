@@ -6,6 +6,8 @@
 #include <condition_variable>
 #include <chrono>
 #include <stop_token>
+#include <iostream>
+#include <atomic>
 
 
 // the idea is to use this ufnction inside a thread and try taking a frame every 1 second until the camera connects.
@@ -18,7 +20,8 @@
 void frame_aquisition ( latest_frame_buffer& frame_buffer, 
                         camera_source& cam_src, 
                         std::stop_token stop_token, 
-                        int cam_index ){
+                        int cam_index ,
+                        std::atomic<bool> & camera_connected_flag ){
 
     bool camera_opened = cam_src.open(cam_index);
     bool frame_arrived{false};
@@ -42,6 +45,7 @@ void frame_aquisition ( latest_frame_buffer& frame_buffer,
 
         if (! camera_opened || ! frame_arrived )
         {
+            camera_connected_flag=false;
             cam_src.close();
             std::unique_lock<std::mutex> unq_lock{mutex};
             // this wait will wake if user presses ESC, and locks.
@@ -53,6 +57,9 @@ void frame_aquisition ( latest_frame_buffer& frame_buffer,
                 break;
             }
             camera_opened = cam_src.open(cam_index);
+
+
+
         };
     };
 

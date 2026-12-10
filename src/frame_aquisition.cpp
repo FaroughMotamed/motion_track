@@ -15,7 +15,7 @@
 //  Also the function handles thread shutdown using stop_token.
 //  stop token is activated if the user presses ESC on the keyboard.
 
-void frame_aquisition (latest_frame_buffer& frame_buffer, 
+void frame_aquisition ( latest_frame_buffer& frame_buffer, 
                         camera_source& cam_src, 
                         std::stop_token stop_token, 
                         int cam_index ){
@@ -24,7 +24,6 @@ void frame_aquisition (latest_frame_buffer& frame_buffer,
     bool frame_arrived{false};
     Frame input_frame{}; // frame image, time and number go into this sturct
 
- 
     // variables needed to manage thread shutdown through stop token
     std::condition_variable_any  cv_any; // needed to manage the stop token shutdown
     std::mutex mutex;
@@ -58,7 +57,6 @@ void frame_aquisition (latest_frame_buffer& frame_buffer,
     };
 
     cam_src.close(); // close camera is user presses ESC
-
 
 };
 

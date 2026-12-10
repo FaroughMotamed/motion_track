@@ -19,7 +19,7 @@ float elapsed_sec = time_diff_sec.count(); // get the elapsed time in sec
     frame_num_init = frame_num_last;
     time_p1=now_time;
 
-    //std::cout<< "FPS : " << static_cast<int>(latest_fps) << "\n";
+    // std::cout<< "FPS : " << static_cast<int>(latest_fps) << "\n";
     //std::cout<< "Frames recieved: " << frame_num_last << "\n";
     //std::cout<< "Duration in Sec: "<< elapsed_sec << "\n\n";
     }

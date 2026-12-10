@@ -1,5 +1,6 @@
 #include <latest_frame_buffer.hpp>
 #include <mutex>
+#include <utility>
 
 
 // move the frame into class memeber variable frame_

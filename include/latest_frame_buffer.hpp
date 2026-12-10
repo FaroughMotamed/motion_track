@@ -6,7 +6,7 @@
 class latest_frame_buffer {
 
     public: 
-        void publish(Frame& input_frame); // move the frame into class memeber variable frame_
+        void publish(Frame& input_frame);   // move the frame into class memeber variable frame_
         bool try_take(Frame& output_frame); // publish frame into output_frame
 
     private:

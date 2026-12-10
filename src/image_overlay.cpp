@@ -5,13 +5,20 @@
 #include <movement_estimator.hpp> //provides struct, enum types
 #include <string>                 // Provides string and to_string.
 #include <cstdint>
+#include <iostream>
 
 
 void draw_fps(cv::Mat& image, float fps){
 
     int displayed_fps = static_cast<int>(fps); // cast to int
+    std::string label{};
 
-    std::string label = "FPS: " + std::to_string(displayed_fps); // make the string
+    if (displayed_fps == 0){
+         label = "FPS: --";
+    }
+    else{
+         label = "FPS: " + std::to_string(displayed_fps); // make the string
+    };
 
     
     // Draw a black outline for readability.

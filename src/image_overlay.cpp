@@ -20,7 +20,7 @@ cv::Mat create_camera_lost_image()
     cv::putText(
         image,
         "Camera is lost",
-        cv::Point{240, 100},
+        cv::Point{210, 100},
         cv::FONT_HERSHEY_SIMPLEX,
         0.8,
         cv::Scalar{0, 0, 255},
@@ -30,6 +30,30 @@ cv::Mat create_camera_lost_image()
     // Return the image by value.
     return image;
 }
+
+cv::Mat create_waiting_first_image(){
+    // Create a black, three-channel image.
+    cv::Mat image(
+        480,
+        640,
+        CV_8UC3,
+        cv::Scalar{0, 0, 0});
+
+    // Draw the status message.
+    cv::putText(
+        image,
+        "Waiting for first frame",
+        cv::Point{180, 100},
+        cv::FONT_HERSHEY_SIMPLEX,
+        0.8,
+        cv::Scalar{0, 255, 0},
+        2,
+        cv::LINE_AA);
+
+    // Return the image by value.
+    return image;
+}
+
 
 void draw_fps(cv::Mat& image, float fps){
 

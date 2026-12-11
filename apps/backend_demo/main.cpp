@@ -64,9 +64,14 @@ while (true){
         // cv::Mat gray_image; // gray image for corner detection and optical flow
         // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
 
-        if (!camera_connected_flag.load() && frame.num>1){
-
-            cv::imshow(window_title, create_camera_lost_image());
+        if (!camera_connected_flag.load() && frame.num<=1){
+            cv::Mat wait_first_image= create_waiting_first_image();
+            cv::imshow(window_title, wait_first_image); //camera lost frame
+        }
+        // display camera lost if camera is disconnected after initial state where frame.num is greater than 1
+        else if (!camera_connected_flag.load() && frame.num>1){
+            cv::Mat camera_lost_image= create_camera_lost_image();
+            cv::imshow(window_title, camera_lost_image); //camera lost frame
         }
         else
         {

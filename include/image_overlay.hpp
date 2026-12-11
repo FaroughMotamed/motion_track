@@ -5,6 +5,7 @@
 #include <movement_estimator.hpp>
 
 cv::Mat create_camera_lost_image();
+cv::Mat create_waiting_first_image();
 
 // draw detected points on a frame.
 cv::Mat draw_tracking_points(cv::Mat& image,  std::vector<cv::Point2f>& points_vec);

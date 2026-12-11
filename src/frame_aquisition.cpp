@@ -39,7 +39,8 @@ void frame_aquisition ( latest_frame_buffer& frame_buffer,
         {
             frame_arrived = cam_src.read(&input_frame);
             if (frame_arrived)  {
-            frame_buffer.publish(input_frame);
+                camera_connected_flag=true;
+                frame_buffer.publish(input_frame);
             };
         }
 

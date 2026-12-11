@@ -20,7 +20,7 @@ cv::Mat create_camera_lost_image()
     cv::putText(
         image,
         "Camera is lost",
-        cv::Point{160, 240},
+        cv::Point{240, 100},
         cv::FONT_HERSHEY_SIMPLEX,
         0.8,
         cv::Scalar{0, 0, 255},

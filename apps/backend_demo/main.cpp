@@ -28,7 +28,6 @@ std::stop_source stop_source;
 std::stop_token stop_token= stop_source.get_token();
 int cam_index =0;
 std::atomic<bool> camera_connected_flag{false};
-
 movement_estimator  move_estimator;
 
 /*
@@ -65,9 +64,9 @@ while (true){
         // cv::Mat gray_image; // gray image for corner detection and optical flow
         // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
 
-        if (!camera_connected_flag.load()){
+        if (!camera_connected_flag.load() && frame.num>1){
 
-            cv::imshow(window_title, create_camera_lost_image);
+            cv::imshow(window_title, create_camera_lost_image());
         }
         else
         {

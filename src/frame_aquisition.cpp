@@ -17,13 +17,20 @@
 //  Also the function handles thread shutdown using stop_token.
 //  stop token is activated if the user presses ESC on the keyboard.
 
+#include <filesystem>
+#include <string>
+#include <system_error>
+
+
+
 void frame_aquisition ( latest_frame_buffer& frame_buffer, 
                         camera_source& cam_src, 
                         std::stop_token stop_token, 
-                        int cam_index ,
-                        std::atomic<bool> & camera_connected_flag ){
+                        std::atomic<bool> & camera_connected_flag,
+                        std::string camera_path ){
 
-    bool camera_opened = cam_src.open(cam_index);
+   
+    bool camera_opened = cam_src.open(camera_path);
     bool frame_arrived{false};
     Frame input_frame{}; // frame image, time and number go into this sturct
 
@@ -57,7 +64,7 @@ void frame_aquisition ( latest_frame_buffer& frame_buffer,
             if (stop_token.stop_requested()){
                 break;
             }
-            camera_opened = cam_src.open(cam_index);
+            camera_opened = cam_src.open(camera_path);
 
 
 

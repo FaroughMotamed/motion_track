@@ -22,20 +22,21 @@
 
 int main(){
 
+// first check USB camera exists in the Linux.
+std::string camera_path = find_preferred_camera();
+if (camera_path.empty())
+{
+    std::cerr << "No camera found. Exiting.\n";
+    return 1;
+}
+
 camera_source cam_src;
 latest_frame_buffer frame_buffer;
 std::stop_source stop_source;
 std::stop_token stop_token= stop_source.get_token();
-int cam_index =0;
 std::atomic<bool> camera_connected_flag{false};
 movement_estimator  move_estimator;
 
-/*
-if (!cam_src.open(0)){
-    std::cerr << " Could not open camera " << std::endl;
-    return 1;
-}
-*/
 
 // variables needed in the code
 Frame frame{};
@@ -48,22 +49,13 @@ feature_tracker tracker;
 bool reset_tracking{true};
 
 std::string window_title=" Motion Track Demo";
-//cv::namedWindow(window_title, cv::WINDOW_NORMAL);
+
 
 // this thread keeps trying to get camera frames and send them into frame_buffer;
-std::thread aquisition_thread(frame_aquisition, std::ref(frame_buffer), std::ref(cam_src), stop_token, cam_index ,std::ref(camera_connected_flag) );
+std::thread aquisition_thread(frame_aquisition, std::ref(frame_buffer), std::ref(cam_src), stop_token ,std::ref(camera_connected_flag), camera_path );
 
 while (true){
-        /*
-        if (! cam_src.read(&frame) ){
-            exit_code =1;
-        break;
-        }
-        */
-
-        // cv::Mat gray_image; // gray image for corner detection and optical flow
-        // cv::Mat display_image = draw_detected_corners(frame.image, gray_image); // detect corners without modifying the original frame
-
+       
         if (!camera_connected_flag.load() && frame.num<=1){
             cv::Mat wait_first_image= create_waiting_first_image();
             cv::imshow(window_title, wait_first_image); //camera lost frame

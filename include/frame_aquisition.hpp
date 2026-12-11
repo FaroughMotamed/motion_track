@@ -13,8 +13,9 @@
 //  Also the function handles thread shutdown using stop_token.
 //  stop token is activated if the user presses ESC on the keyboard.
 
+
 void frame_aquisition (latest_frame_buffer& frame_buffer, 
                         camera_source& cam_src, 
                         std::stop_token stop_token, 
-                        int cam_index , 
-                        std::atomic<bool> & camera_connected_flag);
+                        std::atomic<bool> & camera_connected_flag, 
+                        std::string camera_path);

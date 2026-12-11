@@ -1,2 +1,41 @@
+
 # motion_track
-This repo is made to make a muti-threaded C++application that tracks features on frames of live camera feed
+
+A C++20/OpenCV application for selecting and tracking an object using sparse optical flow. It displays tracked features, the object’s estimated movement direction, and FPS.
+
+## Multithreading
+
+- **Acquisition worker:** captures camera frames and handles disconnection and reconnection.
+- **Main thread:** processes frames, tracks features, draws overlays, and displays results.
+
+Separate acquisition keeps camera reads and reconnection attempts from blocking processing and window interaction. 
+A synchronized latest-frame buffer prevents old frames from accumulating when processing falls behind.
+
+## Run
+
+Supported systems: Ubuntu 22.04 and 24.04 with a graphical desktop.
+
+From the project directory:
+
+```bash
+bash build_linux.sh
+```
+
+The script installs missing dependencies, builds, and launches the application. Internet access and sudo privileges are required when installing dependencies.
+
+Click around the target and press **Enter** to confirm. Press **R** to select again and **Esc** to cancel selection or exit the main display.
+
+## TODO
+
+- Add a recording thread to save processed frames with all overlays.
+- Support configurable video segment durations.
+- Add a Qt interface.
+- Separate the GUI and backend into Linux processes using inter-process communication (IPC)
+- Use sockets for commands, configuration, and status messages.
+- Use shared memory to transfer images between processes.
+
+### Reason to add IPC
+Separate processes allow the backend to continue acquisition, tracking, and recording if the GUI closes or restarts. They also isolate GUI failures from backend operation.
+
+
+

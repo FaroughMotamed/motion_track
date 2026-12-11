@@ -108,7 +108,7 @@ std::vector<cv::Point> select_target_hull(cv::Mat& image){
             }
 
         // Cancel through Esc or the window close button.
-        if (key == 27 || cv::getWindowProperty(window_name, cv::WND_PROP_VISIBLE) < 1.0) 
+        if (key == 27) 
         {
             computed_hull.clear();
             break;

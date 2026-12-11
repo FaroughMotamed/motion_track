@@ -1,13 +1,36 @@
 #include <camera_source.hpp>
 #include <chrono>
 #include <iostream>
+#include <filesystem>
 
 
-bool camera_source::open(int camera_index){
+std::string find_preferred_camera()
+    {
+        std::error_code error;
+
+        if (std::filesystem::exists("/dev/video2", error))
+        {
+            return "/dev/video2";
+        }
+
+        error.clear();
+
+        if (std::filesystem::exists("/dev/video0", error))
+        {
+            return "/dev/video0";
+        }
+
+        // Neither camera is available.
+        return {};
+    }
+
+
+
+bool camera_source::open(const std::string device_path){
 
     close();
-    const int backend= cv::CAP_DSHOW; //windows camera capture backend
-    bool opened = camera_.open(camera_index, backend);
+    const int backend= cv::CAP_V4L2; //windows camera capture backend
+    bool opened = camera_.open(device_path, backend);
 
     if (opened){
 

@@ -5,12 +5,13 @@
 #include <opencv2/videoio.hpp> // camera frame
 #include <cstdint>
 
+std::string find_preferred_camera();
 
 class camera_source {
 
 public: 
 
-    bool open (int camera_index =0);
+    bool open(const std::string device_path);
     void close ();
     bool read(Frame* output);
 

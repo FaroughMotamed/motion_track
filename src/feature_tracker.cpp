@@ -14,6 +14,11 @@ void  feature_tracker::detect_initial_features (cv::Mat& image,  std::vector<cv:
     prev_points_.clear();
     prev_gray_image_.release();
 
+    if (target_hull.size() <3 ) {
+        std::cout << " Can not initialze tracking, at least 3 points are needed";
+        return ;
+    };
+
     // cv::Mat gray_image; 
     cv::cvtColor(image, prev_gray_image_,  cv::COLOR_BGR2GRAY); // convert color image to gray for corner detection
 

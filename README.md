@@ -11,6 +11,21 @@ A C++20/OpenCV application for selecting and tracking an object using sparse opt
 Separate acquisition keeps camera reads and reconnection attempts from blocking processing and window interaction. 
 A synchronized latest-frame buffer prevents old frames from accumulating when processing falls behind.
 
+## Clone on Linux
+
+Install Git if needed:
+
+```bash
+sudo apt-get install -y git
+```
+
+Clone the repository and enter its directory:
+
+```bash
+git clone https://github.com/FaroughMotamed/motion_track.git
+cd motion_track
+```
+
 ## Run
 
 Supported systems: Ubuntu 22.04 and 24.04 with a graphical desktop.

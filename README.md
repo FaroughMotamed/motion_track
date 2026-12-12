@@ -42,12 +42,12 @@ Click around the target and press **Enter** to confirm. Press **R** to select ag
 
 ## TODO
 
-- Add a recording thread to save processed frames with all overlays.
-- Support configurable video segment durations.
-- Add a Qt interface.
-- Separate the GUI and backend into Linux processes using inter-process communication (IPC)
-- Use sockets for commands, configuration, and status messages.
-- Use shared memory to transfer images between processes.
+- Add a motion-triggered video recording to see how the object moved.
+- Add a graphical user interface using Qt library.
+- Separate the GUI and backend into two separate Linux processes using inter-process communication (IPC).
+- For IPC, use sockets for commands, configuration, and status messages.
+- FOr IPC, Use shared memory to transfer images between processes.
+- Improve tracking by estimating the convex hull from the remaining points on each new frame.
 
 ### Reason to add IPC
 Separate processes allow the backend to continue acquisition, tracking, and recording if the GUI closes or restarts. They also isolate GUI failures from backend operation.

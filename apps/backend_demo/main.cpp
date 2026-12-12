@@ -52,7 +52,12 @@ std::string window_title=" Motion Track Demo";
 
 
 // this thread keeps trying to get camera frames and send them into frame_buffer;
-std::thread aquisition_thread(frame_aquisition, std::ref(frame_buffer), std::ref(cam_src), stop_token ,std::ref(camera_connected_flag), camera_path );
+std::thread aquisition_thread(frame_aquisition, 
+                                std::ref(frame_buffer), 
+                                std::ref(cam_src), 
+                                stop_token ,
+                                std::ref(camera_connected_flag), 
+                                camera_path );
 
 while (true){
        

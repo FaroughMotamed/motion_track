@@ -1,14 +1,14 @@
 
 # motion_track
 
-A C++20/OpenCV application for selecting and tracking an object using sparse optical flow. It displays tracked features, the object’s estimated movement direction, and FPS.
+I made this repo to build a C++20/OpenCV application for selecting and tracking an object using corner detection and sparse optical flow. It displays tracked features, the object’s estimated movement direction, and frame per second rate (FPS).
 
 ## Multithreading
 
 - **Acquisition worker:** captures camera frames and handles disconnection and reconnection.
 - **Main thread:** processes frames, tracks features, draws overlays, and displays results.
 
-Separate acquisition keeps camera reads and reconnection attempts from blocking processing and window interaction. 
+Separate camera acquisition thread keeps camera reads and reconnection attempts separate from the processing thread. This helps to have a fast and realtime processing theard and ability to manage camera aquisition without affecting processing. Also slow processing does not block frame aquisition. 
 A synchronized latest-frame buffer prevents old frames from accumulating when processing falls behind.
 
 ## Clone on Linux

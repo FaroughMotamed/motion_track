@@ -1,5 +1,6 @@
 
 // add the logic for recordign here.
+#include <Frame.hpp>
 
 /*
 The idea is to record video when the object moves. 
@@ -16,6 +17,21 @@ This is the dequence of events that need to happen:
 
 /*
 1. Define a video buffer that will be used by the video writer to write the frames to the disk.
-
+2. Define a video buffer for video duarion before motion starts.
 */
+
+
+class prepend_timed_buffer{
+
+public:
+    void append_frame_circular_timed(Frame &Frame);
+
+private:
+    std::deque<Frame> buffer_;
+};
+
+
+
+
+
 

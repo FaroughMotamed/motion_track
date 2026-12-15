@@ -11,7 +11,6 @@ find_package(OpenCV 4 REQUIRED COMPONENTS core highgui videoio imgproc video)
 add_executable(motiontrack_demo
     apps/backend_demo/main.cpp
     src/camera_source.cpp
-    src/feature_detection.cpp
     src/fps_counter.cpp
     src/image_overlay.cpp
     src/feature_tracker.cpp
@@ -19,6 +18,7 @@ add_executable(motiontrack_demo
     src/movement_estimator.cpp
     src/latest_frame_buffer.cpp
     src/frame_aquisition.cpp
+    src/motion_triggered_recorder.cpp
 )
 
 # Require C++20 for this executable.

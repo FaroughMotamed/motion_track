@@ -1,12 +1,11 @@
 
 #include <opencv2/highgui.hpp>     //  preview-window functions.
+#include <opencv2/videoio.hpp> // camera frame
 #include <iostream>  
 #include <camera_source.hpp>     //  camera_source and Frame.
-#include <feature_detection.hpp>   // Declares draw_detected_corners().
 #include <Frame.hpp>    
 #include <fps_counter.hpp>      //  error messages.
 #include <opencv2/imgproc.hpp>  // Provides putText.
-#include <opencv2/highgui.hpp>
 #include <image_overlay.hpp>
 #include <feature_tracker.hpp>
 #include <target_selection.hpp>

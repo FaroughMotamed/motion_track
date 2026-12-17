@@ -81,6 +81,9 @@ void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving,
         event_active_ =true;
         event_id_ = event_id_ +1;
 
+        // append the frame first
+        pre_record_buffer_.push_back(std::move(frame));
+
         batch_info.record_stage_indicator = recording_stage::start_event;
         batch_info.event_id = event_id_;
         batch_info.frame_buffer = std::move(pre_record_buffer_);

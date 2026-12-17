@@ -15,7 +15,7 @@ void motion_recorder::timed_prepend_frames(Frame &frame, double time_cap){
         // calculate time differenec between new frame and oldest frame (first frame) in the buffer
         // if less than time_cap, then insert at the front
         double time_diff_sec {};
-        time_diff_sec = (frame.received_at- pre_record_buffer_.back().received_at).count();
+        time_diff_sec = std::chrono::duration<double>(frame.received_at- pre_record_buffer_.front().received_at).count();
         std::cout << "time_diff_sec: " << time_diff_sec;
         if (time_diff_sec < time_cap) {
              pre_record_buffer_.push_back(frame);  
@@ -25,7 +25,7 @@ void motion_recorder::timed_prepend_frames(Frame &frame, double time_cap){
         else if (time_diff_sec >= time_cap) {
 
             while(!pre_record_buffer_.empty()){
-                time_diff_sec = (frame.received_at - pre_record_buffer_[0].received_at).count();
+                time_diff_sec = std::chrono::duration<double>(frame.received_at - pre_record_buffer_[0].received_at).count();
                 if ( time_diff_sec >= time_cap ){
                     pre_record_buffer_.pop_front();
                 }

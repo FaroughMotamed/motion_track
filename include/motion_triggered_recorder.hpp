@@ -27,6 +27,14 @@ This is the dequence of events that need to happen:
 5. The video write thread, takes the frames from the writer buffer and write them into the disk.
 */
 
+// if the object been moving for a long time,  a recording event might take a long time
+//  and writing to disk might take longer time since recording is slow. At the same tims, a new motion might start.
+// At all these times, the record_buffer is not empty. If we wait for a record buffer to become empty
+// then record a new motion, then the frames of the new motion are lost. 
+// We need to separate each motion into batches and queue the batches into a recording buffer. 
+// Then the record buffer would record each batch based on start and end flags or IDs.
+
+
 
 // make pre-record buffer first
 class motion_recorder{

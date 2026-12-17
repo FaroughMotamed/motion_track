@@ -21,7 +21,7 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
         time_diff_sec = std::chrono::duration<double>(frame.received_at- pre_record_buffer_.front().received_at).count();
         std::cout << "time_diff_sec: " << time_diff_sec;
         if (time_diff_sec < time_cap) {
-             pre_record_buffer_.push_back(frame);  
+             pre_record_buffer_.push_back(std::move(frame));  
         }
         // if time diff is larger then time cap, then iterate over the older frames, 
         // remove frames before time cap and insert new frame at front
@@ -50,24 +50,29 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
 
 void motion_recorder::append_to_record_buffer(Frame &frame){
 
-    // This logic is not enough yet, it needs motion start flag, motion end flag and stop window duration
     // Do these checks inside the main
-
+    // This logic is not enough yet, it needs motion start flag, motion end flag and stop window duration
+    
     // when motion is detected, first swap the buffers.
     // then append the new frame.
-    // then video_writer at the same time start writing frames to disk
-    if (!write_ready_){
-        record_buffer_.swap(pre_record_buffer_); // pre_record_buffer becomes empty
-        write_ready_=true; // make this false when recording ends after the stop window
-    }
-
-    // insert new frame to record_buffer
+    // then video_writer at the same time starts writing frames to disk
+    
+    // --------------   this gets swapped on every record buffer
     std::lock_guard<std::mutex> append_lock{write_append_mutex_};
+
+    // it is assumed the record buffer is empty after each recording ends 
+    // since frames are popped out of it during the recording.
+
+    // only if the record_buffer_ is empty, pre_record_buffer_ becomes empty after swap.
+    // it is important to make the record_buffer_ empty when recording ends.  
+    record_buffer_.swap(pre_record_buffer_); 
+
+    // insert new frame to record_buffer during object movement
     record_buffer_.push_back(std::move(frame));
 }
 
 
-void motion_recorder::video_writer(Frame &frame, int fps){
+void motion_recorder::video_writer(int fps){
 
     // write frames until the stop window is completed.
     const int codec = cv::VideoWriter::fourcc('M', 'J', 'P', 'G');
@@ -86,11 +91,17 @@ void motion_recorder::video_writer(Frame &frame, int fps){
         return;
     }
 
-    std::lock_guard<std::mutex>  record_lock{write_append_mutex_};
-    for (Frame & frame: record_buffer_){
-        writer.write(frame.image);
-    };
+    while(!record_buffer_.empty())
+    {
+        std::lock_guard<std::mutex>  record_lock{write_append_mutex_};
+        {
+        Frame front_frame= record_buffer_.front();
+        record_buffer_.pop_front();
+        };
 
+        writer.write(front_frame.image);
+    }
+    
 }
 
 

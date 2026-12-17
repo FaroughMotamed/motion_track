@@ -34,32 +34,27 @@ class motion_recorder{
 public:
    // use this method to prepend frames with a time threshold. 
    // use a float interval like 1 sec.
-   void timed_prepend_frames(Frame &frame, double time_cap);
-
+   void prepend_frames(Frame &frame, double time_cap);
    void append_to_record_buffer(Frame& frame);
 
    // stop_window_duration means when motion stops, 
    // still record frames for an interval to capture the full motion like 0.5 sec
    void video_writer(Frame &frame, int fps);
-
    //bool stop_record(bool motion_detected, int stop_window_duration);
-
 
 private:
    // frame buffer before motion. use swap to add the frames to the recordign buffer
    std::deque<Frame> pre_record_buffer_;
-
-   // record buffer
    std::deque<Frame> record_buffer_;
    std::atomic<bool> write_ready_{false};
    std::mutex write_append_mutex_;
-   cv::VideoWriter writer;
-
-   
+   cv::VideoWriter writer;s
 };
 
 
+
 // 2. Define a video buffer for video duarion before motion starts.
+/*
 class prepend_timed_buffer{
 
 public:
@@ -68,3 +63,4 @@ public:
 private:
     std::deque<Frame> buffer_;
 };
+*/

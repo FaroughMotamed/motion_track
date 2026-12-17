@@ -3,7 +3,6 @@
 #include <Frame.hpp>
 #include <atomic>
 
-// Add the recording logic here.
 
 /*
 The idea is to record video when the object moves. 
@@ -59,3 +58,13 @@ private:
    
 };
 
+
+// 2. Define a video buffer for video duarion before motion starts.
+class prepend_timed_buffer{
+
+public:
+    void append_frame_circular_timed(Frame &Frame);
+
+private:
+    std::deque<Frame> buffer_;
+};

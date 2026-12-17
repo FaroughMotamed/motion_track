@@ -4,6 +4,8 @@
 #include <condition_variable>
 #include <iostream>
 #include <deque>
+#include <Frame.hpp>
+
 
 
 void motion_recorder::timed_prepend_frames(Frame &frame, double time_cap){
@@ -38,7 +40,6 @@ void motion_recorder::timed_prepend_frames(Frame &frame, double time_cap){
         }
     }
 }
-
 
 
 
@@ -96,5 +97,3 @@ void motion_recorder::video_writer(Frame &frame, int fps){
    std::atomic<bool> write_ready_{false};
    std::mutex write_append_mutex_;
    cv::VideoWriter writer;
-
-   

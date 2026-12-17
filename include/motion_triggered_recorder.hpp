@@ -1,8 +1,13 @@
-#include <opencv2/videoio.hpp> // camera frame
-#include <deque>
-#include <Frame.hpp>
-#include <atomic>
+#pragma once
 
+#include "Frame.hpp"
+
+#include <opencv2/videoio.hpp>
+#include <chrono>
+#include <cstdint>
+#include <deque>
+#include <mutex>
+#include <queue>
 
 /*
 The idea is to record video when the object moves. 
@@ -35,28 +40,46 @@ This is the dequence of events that need to happen:
 // Then the record buffer would record each batch based on start and end flags or IDs.
 
 
+// To understand when to start and end writing to disk,
+// we need a structure that has the deque of frames,
+// and also start and end event flags to indicate event started or ended.
+enum class recording_stage {
+   start_event=0, // use this when motion starts. when motion starts, move the pre-motion buffer to record queue
+   during_event,  // use this during motion and write the incoming frames to disk.
+   end_event    // use this when stop window is completed and stop the writer.
+};
 
-// make pre-record buffer first
+// structure that tells the video_writer to write the frames or not based on recording_stage.
+// when motion starts and ends, the recording_stage_indicator tells the writer to start or end writing to disk
+struct frame_batch_info {
+   recording_stage   record_stage_indicator{}; // tells the video writer to starts or end the write.
+   std::deque<Frame> frame_buffer{}; // batch of frames to be written.
+   uint64_t event_id{0};
+};
+
+
 class motion_recorder{
 
 public:
-   // use this method to prepend frames with a time threshold. 
-   // use a float interval like 1 sec.
+   // use this method to prepend frames to pre_record_buffer_ with a time cap. frames older than cap are removed.
+   // use a float time cap like 1 sec.
    void prepend_frames(Frame &frame, double time_cap);
-   void append_to_record_buffer(Frame& frame);
 
-   // stop_window_duration means when motion stops, 
-   // still record frames for an interval to capture the full motion like 0.5 sec
+   // when motion started, append each frame as a batch to the recorder_buffer_
+   void append_to_record_buffer (Frame &frame, bool object_moving, double time_cap);
+
    void video_writer(Frame &frame, int fps);
-   //bool stop_record(bool motion_detected, int stop_window_duration);
+  
 
 private:
    // frame buffer before motion. use swap to add the frames to the recordign buffer
    std::deque<Frame> pre_record_buffer_;
-   std::deque<Frame> record_buffer_;
-   std::atomic<bool> write_ready_{false};
+   std::queue<frame_batch_info> recorder_buffer_;
+   //frame_batch_info  batch_info_;
    std::mutex write_append_mutex_;
-   cv::VideoWriter writer;s
+   cv::VideoWriter writer;
+   bool event_active_{false};
+   uint64_t event_id_{0};
 };
 
 

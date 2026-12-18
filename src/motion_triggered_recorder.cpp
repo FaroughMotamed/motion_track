@@ -10,6 +10,7 @@
 #include <iomanip>
 #include <sstream>
 #include <string>
+#include <filesystem>
 
 namespace{
     std::string make_timestamp()
@@ -35,6 +36,8 @@ namespace{
 }
 
 
+
+
 void motion_recorder::prepend_frames(Frame &frame, double time_cap){
 
     // if buffer empty, push frame in
@@ -58,7 +61,7 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
             pre_record_buffer_.push_back(std::move(frame));
 
             // remove the old frames here
-            while(true)
+            while(!pre_record_buffer_.empty())
             {
                 time_diff_sec = std::chrono::duration<double>(frame.received_at - pre_record_buffer_.front().received_at).count();
                 if ( time_diff_sec > time_cap )
@@ -77,9 +80,16 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
 
 
 
-// Based on different object moving and event _active state,
-// fill the frame_batch_info in order to pass it to the recorder in the next step.
+// Based on different object moving and event_active_ state,
+// fill the frame_batch_info or pre_record_buffer_ in order to pass it to the recorder in the next step.
 void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving, double time_cap){
+
+
+    // if the object is not moving and there is no recording event, then add the frames to the pre_record_buffer_
+    if (!object_moving && !event_active_){
+        prepend_frames(frame, time_cap);
+        return;
+    };
 
     // if object just started moving and event is not active
     // increment the event id, swap the pre_record_buffer_ to batch_info output
@@ -170,16 +180,32 @@ void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving,
 // we don't want the video_writer method to run all the time in a while loop wasting resources.
 // The append_to_record_buffer method should inform the video_writer method to process the frame_batch
 // when it is getting pushed into the recorder_buffer_.
-void motion_recorder::video_writer(int fps){
+void motion_recorder::video_writer(){
 
     // make an empty batch to get the frame batch from the recorder_buffer
     frame_batch_info  batch_info{}; 
+
+    std::error_code error;
+    std::filesystem::create_directories("recording", error);
+    if (error)
+    {
+        std::cerr << "Cannot create recording directory: " << error.message() << '\n';
+        return;
+    }
+
     while(true)
     {
         // loop stops here until it gets notified by the append_to_record_buffer method
         {
             std::unique_lock<std::mutex> write_lock(write_append_mutex_);
-            cv_frame_writer_.wait(write_lock, [this]() {return ! (this->recorder_buffer_.empty()); }  );
+            cv_frame_writer_.wait(write_lock, [this]() {return frame_queue_closed_ || ! (this->recorder_buffer_.empty()); }  );
+
+        // if there is no prnding frame and queue is closed, then break.
+        // if queue is not empty and we recieve a closure command, then continue writing the remaining frames.
+        if ( recorder_buffer_.empty() && frame_queue_closed_ ){
+            break;
+        }
+
             batch_info =  std::move(recorder_buffer_.front()) ;
             recorder_buffer_.pop();
         }; // unlock the mutex here.
@@ -190,12 +216,12 @@ void motion_recorder::video_writer(int fps){
 
                 // write frames until the stop window is completed.
                 int codec = cv::VideoWriter::fourcc('M', 'J', 'P', 'G');
-                std::string file_path_name= "recording/"+make_timestamp+"_event_"+std::to_string(batch_info.event_id)+".avi";
+                std::string file_path_name= "recording/"+make_timestamp()+"_event_"+std::to_string(batch_info.event_id)+".avi";
 
                 bool opened = writer_.open(
                     file_path_name,               // Output filename.
                     codec,                        // Encoding format.
-                    fps,                          // Playback frame rate.
+                    30,                           // Playback frame rate.
                     cv::Size{640, 480},           // Frame width and height.
                     true                          // Color frames.
                 );
@@ -227,5 +253,21 @@ void motion_recorder::video_writer(int fps){
             writer_.release();
         }
     }
+    writer_.release(); //close the writer when break happens in loop
     
 }
+
+
+// close the queue and notify the writer thread to complete the write to disk
+void motion_recorder::close_frame_queue(){
+
+    {
+    std::lock_guard<std::mutex>  lock(write_append_mutex_);
+    frame_queue_closed_ = true;
+    };
+
+    // notify the writer thread to complete the write to disk
+    cv_frame_writer_.notify_one(); 
+}
+
+

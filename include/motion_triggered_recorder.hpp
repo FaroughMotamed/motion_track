@@ -41,8 +41,6 @@ This is the dequence of events that need to happen:
 // We need to separate each motion into batches and queue the batches into a recording buffer. 
 // Then the record buffer would record each batch based on start and end flags or IDs.
 
-
-
 // To understand when to start and end writing to disk,
 // we need a structure that has the deque of frames,
 // and also start and end event flags to indicate event started or ended.
@@ -71,31 +69,20 @@ public:
    // when motion started, append each frame as a batch to the recorder_buffer_
    void append_to_record_buffer (Frame &frame, bool object_moving, double time_cap);
 
-   void video_writer(int fps);
+   void video_writer();
+
+   void close_frame_queue();
   
 
 private:
-   // frame buffer before motion. use swap to add the frames to the recordign buffer
-   std::deque<Frame> pre_record_buffer_;
-   std::queue<frame_batch_info> recorder_buffer_;
+   
+   std::deque<Frame> pre_record_buffer_; // frame buffer before motion.
+   std::queue<frame_batch_info> recorder_buffer_; // queue buffer for batches of frames for recording
    cv::VideoWriter writer_;
    bool event_active_{false};
    uint64_t event_id_{0};
    std::chrono::steady_clock::time_point last_motion_time_{};
    std::condition_variable  cv_frame_writer_;
    std::mutex write_append_mutex_;
+   bool frame_queue_closed_ {false};
 };
-
-
-
-// 2. Define a video buffer for video duarion before motion starts.
-/*
-class prepend_timed_buffer{
-
-public:
-    void append_frame_circular_timed(Frame &Frame);
-
-private:
-    std::deque<Frame> buffer_;
-};
-*/

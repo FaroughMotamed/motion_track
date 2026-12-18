@@ -8,6 +8,8 @@
 #include <deque>
 #include <mutex>
 #include <queue>
+#include <condition_variable>
+#include <utility>
 
 /*
 The idea is to record video when the object moves. 
@@ -40,13 +42,14 @@ This is the dequence of events that need to happen:
 // Then the record buffer would record each batch based on start and end flags or IDs.
 
 
+
 // To understand when to start and end writing to disk,
 // we need a structure that has the deque of frames,
 // and also start and end event flags to indicate event started or ended.
 enum class recording_stage {
    start_event=0, // use this when motion starts. when motion starts, move the pre-motion buffer to record queue
    during_event,  // use this during motion and write the incoming frames to disk.
-   end_event    // use this when stop window is completed and stop the writer.
+   end_event     // use this when stop window is completed and stop the writer.
 };
 
 // structure that tells the video_writer to write the frames or not based on recording_stage.
@@ -68,18 +71,17 @@ public:
    // when motion started, append each frame as a batch to the recorder_buffer_
    void append_to_record_buffer (Frame &frame, bool object_moving, double time_cap);
 
-   void video_writer(Frame &frame, int fps);
+   void video_writer(int fps);
   
 
 private:
    // frame buffer before motion. use swap to add the frames to the recordign buffer
    std::deque<Frame> pre_record_buffer_;
    std::queue<frame_batch_info> recorder_buffer_;
-   //frame_batch_info  batch_info_;
    cv::VideoWriter writer_;
    bool event_active_{false};
    uint64_t event_id_{0};
-   std::chrono::steady_clock::time_point stop_motion_time_{};
+   std::chrono::steady_clock::time_point last_motion_time_{};
    std::condition_variable  cv_frame_writer_;
    std::mutex write_append_mutex_;
 };

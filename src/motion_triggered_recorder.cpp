@@ -20,25 +20,27 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
         double time_diff_sec {};
         time_diff_sec = std::chrono::duration<double>(frame.received_at- pre_record_buffer_.front().received_at).count();
         std::cout << "time_diff_sec: " << time_diff_sec;
-        if (time_diff_sec < time_cap) {
+        if (time_diff_sec <= time_cap) {
              pre_record_buffer_.push_back(std::move(frame));  
         }
-        // if time diff is larger then time cap, then iterate over the older frames, 
-        // remove frames before time cap and insert new frame at front
-        else if (time_diff_sec >= time_cap)
+        // if time diff is larger then time cap, then first insert new frame at front
+        // iterate over the older frames, remove frames before time cap 
+        else if (time_diff_sec > time_cap)
         {
+            // first append the incoming frame
+            pre_record_buffer_.push_back(std::move(frame));
 
-            while(!pre_record_buffer_.empty())
+            // remove the old frames here
+            while(true)
             {
-                time_diff_sec = std::chrono::duration<double>(frame.received_at - pre_record_buffer_[0].received_at).count();
-                if ( time_diff_sec >= time_cap )
+                time_diff_sec = std::chrono::duration<double>(frame.received_at - pre_record_buffer_.front().received_at).count();
+                if ( time_diff_sec > time_cap )
                 {
                     pre_record_buffer_.pop_front();
                 }
                 else
                 {
-                    pre_record_buffer_.push_back(frame);
-                    break;  
+                    break;   // break when no frame is before the time cap
                 }
 
             }
@@ -46,23 +48,6 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
     }
 }
 
-
-// To understand when to start and end writing to disk,
-// we need a structure that has the deque of frames,
-// and also start and end event flags to indicate event started or ended.
-enum class recording_stage {
-   start_event=0; // use this when motion starts. when motion starts, move the pre-motion buffer to record queue
-   during_event;  // use this during motion and write the incoming frames to disk.
-   end_event;     // use this when stop window is completed and stop the writer.
-}
-
-// structure that tells the video_writer to write the frames or not based on recording_stage.
-// when motion starts and ends, the recording_stage_indicator tells the writer to start or end writing to disk
-struct frame_batch_info {
-   recording_stage   record_stage_indicator{}; // tells the video writer to starts or end the write.
-   std::deque<Frame> frame_buffer{}; // batch of frames to be written.
-   uint64_t event_id{0};
-};
 
 
 // Based on different object moving and event _active state,
@@ -78,6 +63,9 @@ void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving,
 
     // Define the condition variable here to wake the video writer when a frame batch is pushed into recorder_buffer
 
+    if (object_moving){
+       last_motion_time_ = std::chrono::steady_clock::now();
+    };
 
     // object just started moving
     if (object_moving && !event_active_){
@@ -91,8 +79,8 @@ void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving,
         batch_info.event_id = event_id_;
         batch_info.frame_buffer = std::move(pre_record_buffer_);
 
-
-        std::lock_guard<std::mutex> write_append_lock{write_append_mutex_};{
+        {
+        std::lock_guard<std::mutex> write_append_lock{write_append_mutex_};
         recorder_buffer_.push(std::move(batch_info));
         }
         cv_frame_writer_.notify_one();
@@ -107,27 +95,31 @@ void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving,
         batch_info.event_id = event_id_;
         batch_info.frame_buffer.push_back(std::move(frame));
 
-        std::lock_guard<std::mutex> append_lock{write_append_mutex_};{
+        {
+        std::lock_guard<std::mutex> append_lock{write_append_mutex_};
         recorder_buffer_.push(std::move(batch_info));
         }
+        cv_frame_writer_.notify_one();
     }
 
     // if object stopped but evetn active, then check the time cap for stop window.
     // moving ended, chceck inside/outside stop window
     else if  (!object_moving && event_active_){
 
-        double time_diff= std::chrono::duration<double> (std::chrono::steady_clock::now() - stop_motion_time_).count();
+        double time_diff= std::chrono::duration<double> (std::chrono::steady_clock::now() - last_motion_time_).count();
         if (time_diff > time_cap ){
             event_active_ =false;
 
-            batch_info_.record_stage_indicator = recording_stage::end_event;
+            batch_info.record_stage_indicator = recording_stage::end_event;
             batch_info.event_id = event_id_;
             // frames are empty
 
             //recorder_buffer_.push_back(std::move(batch_info_));
-            std::lock_guard<std::mutex> append_lock{write_append_mutex_};{
+            {
+            std::lock_guard<std::mutex> append_lock{write_append_mutex_};
             recorder_buffer_.push(std::move(batch_info));
             }
+            cv_frame_writer_.notify_one();
         }
         else if (time_diff <= time_cap) {
             event_active_ =true;
@@ -138,9 +130,11 @@ void motion_recorder::append_to_record_buffer (Frame &frame, bool object_moving,
 
 
             //recorder_buffer_.push_back(std::move(batch_info_));
-            std::lock_guard<std::mutex> append_lock{write_append_mutex_};{
+            {
+            std::lock_guard<std::mutex> append_lock{write_append_mutex_};
             recorder_buffer_.push(std::move(batch_info));
             }
+            cv_frame_writer_.notify_one();
         }
     }
 }
@@ -156,23 +150,23 @@ void motion_recorder::video_writer(int fps){
     while(true)
     {
         // loop stops here until it gets notified by the append_to_record_buffer method
-        std::unique_lock<std::mutex> write_lock(write_append_mutex_);
         {
-        cv_frame_writer.wait(write_lock, [this]() {! (this->recorder_buffer_.empty());}  );
-        
-        batch_info = std::move(record_buffer_.front());
-        record_buffer_.pop_front();
-        };
-
+            std::unique_lock<std::mutex> write_lock(write_append_mutex_);
+            cv_frame_writer_.wait(write_lock, [this]() {return ! (this->recorder_buffer_.empty()); }  );
+            batch_info =  std::move(recorder_buffer_.front()) ;
+            recorder_buffer_.pop();
+        }; // unlock the mutex here.
+          
         // check frame batch conditions and write to disk
         // the frame batch includes a deque of frames
         if ( batch_info.record_stage_indicator == recording_stage::start_event ){
 
                 // write frames until the stop window is completed.
                 int codec = cv::VideoWriter::fourcc('M', 'J', 'P', 'G');
+                std::string file_path_name= "recording/"+std::to_string(batch_info.event_id)+".avi";
 
-                bool opened = writer.open(
-                    "recording/recording.avi",    // Output filename.
+                bool opened = writer_.open(
+                    file_path_name,               // Output filename.
                     codec,                        // Encoding format.
                     fps,                          // Playback frame rate.
                     cv::Size{640, 480},           // Frame width and height.
@@ -184,20 +178,26 @@ void motion_recorder::video_writer(int fps){
                     std::cerr << "Could not open the recording file.\n";
                     return;
                 }
+
+                while (!batch_info.frame_buffer.empty() ){
+
+                        Frame frame= batch_info.frame_buffer.front();
+                        batch_info.frame_buffer.pop_front();
+                        writer_.write(frame.image);
+                }
         }
 
-
         else if ( batch_info.record_stage_indicator == recording_stage::during_event ){
-            while (!batch_info.frame_buffer().empty() ){
+            while (!batch_info.frame_buffer.empty() ){
 
-                      Frame frame= batch_info.frame_buffer().front();
-                      batch_info.frame_buffer().pop_front():
-                      writer.write(frame.image);
+                      Frame frame= batch_info.frame_buffer.front();
+                      batch_info.frame_buffer.pop_front();
+                      writer_.write(frame.image);
             }
         }
 
         else if ( batch_info.record_stage_indicator == recording_stage::end_event ){
-            writer.release();
+            writer_.release();
         }
     }
     

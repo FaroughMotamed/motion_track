@@ -6,6 +6,33 @@
 #include <deque>
 #include <Frame.hpp>
 
+#include <ctime>
+#include <iomanip>
+#include <sstream>
+#include <string>
+
+namespace{
+    std::string make_timestamp()
+    {
+        // Calendar time for filenames; steady_clock is for elapsed time.
+        const std::chrono::system_clock::time_point now =
+            std::chrono::system_clock::now();
+
+        const std::time_t calendar_time =
+            std::chrono::system_clock::to_time_t(now);
+
+        // Convert to the computer's local date and time.
+        std::tm local_time{};
+        localtime_r(&calendar_time, &local_time);
+
+        std::ostringstream text;
+
+        text << std::put_time(
+            &local_time, "%Y-%m-%d_%H-%M-%S");
+
+        return text.str();
+    }
+}
 
 
 void motion_recorder::prepend_frames(Frame &frame, double time_cap){
@@ -163,7 +190,7 @@ void motion_recorder::video_writer(int fps){
 
                 // write frames until the stop window is completed.
                 int codec = cv::VideoWriter::fourcc('M', 'J', 'P', 'G');
-                std::string file_path_name= "recording/"+std::to_string(batch_info.event_id)+".avi";
+                std::string file_path_name= "recording/"+make_timestamp+"_event_"+std::to_string(batch_info.event_id)+".avi";
 
                 bool opened = writer_.open(
                     file_path_name,               // Output filename.

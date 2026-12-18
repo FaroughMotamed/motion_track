@@ -49,7 +49,7 @@ void motion_recorder::prepend_frames(Frame &frame, double time_cap){
         // if less than time_cap, then insert at the front
         double time_diff_sec {};
         time_diff_sec = std::chrono::duration<double>(frame.received_at- pre_record_buffer_.front().received_at).count();
-        std::cout << "time_diff_sec: " << time_diff_sec;
+        //std::cout << "time_diff_sec: " << time_diff_sec;
         if (time_diff_sec <= time_cap) {
              pre_record_buffer_.push_back(std::move(frame));  
         }

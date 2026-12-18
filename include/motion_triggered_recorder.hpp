@@ -76,10 +76,12 @@ private:
    std::deque<Frame> pre_record_buffer_;
    std::queue<frame_batch_info> recorder_buffer_;
    //frame_batch_info  batch_info_;
-   std::mutex write_append_mutex_;
-   cv::VideoWriter writer;
+   cv::VideoWriter writer_;
    bool event_active_{false};
    uint64_t event_id_{0};
+   std::chrono::steady_clock::time_point stop_motion_time_{};
+   std::condition_variable  cv_frame_writer_;
+   std::mutex write_append_mutex_;
 };
 
 

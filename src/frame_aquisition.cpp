@@ -65,9 +65,6 @@ void frame_aquisition ( latest_frame_buffer& frame_buffer,
                 break;
             }
             camera_opened = cam_src.open(camera_path);
-
-
-
         };
     };
 

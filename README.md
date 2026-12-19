@@ -4,7 +4,7 @@
 I made this repo to build a C++20/OpenCV application for selecting, tracking an object using corner detection and sparse optical flow and a motion triggered video recorder. It displays tracked features, the object’s estimated movement direction, frame per second rate (FPS) and records video only when the object moves until the object stops.
 
 ## Demo video
-Please see the video in the folder demo_video to have an understanding of how to run the app.
+Please see the video in the folder demo_video to have an understanding of how to run the app. If you are on the internet brower on github page, after clinking on the folder and then video, click VIew raw to download the video.
 
 ## Multithreading
 

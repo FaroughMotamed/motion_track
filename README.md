@@ -1,25 +1,26 @@
 
 # motion_track
 
-I made this repo to build a C++20/OpenCV application for selecting, tracking an object using corner detection and sparse optical flow and a motion triggered video recorder. It displays tracked features, the object’s estimated movement direction, frame per second rate (FPS) and records video only when the object moves.
+I made this repo to build a C++20/OpenCV application for selecting, tracking an object using corner detection and sparse optical flow and a motion triggered video recorder. It displays tracked features, the object’s estimated movement direction, frame per second rate (FPS) and records video only when the object moves until the object stops.
 
-## Short demo the shows the featurs of the application
-### add video link here
+## Demo video
+Please see the video in the folder demo_video to have an understanding of how to run the app.
 
 ## Multithreading
 
 - **Acquisition worker:** captures camera frames and handles camera disconnection and reconnection.
 - **Main thread:** processes frames, tracks features, draws overlays, and displays results.
--**Video Writer worker:** records video only when the object moves.
+- **Video Writer worker:** records video only when the object moves and captures the object movement until stop.
 
-Separate camera acquisition thread keeps camera reads and caemra reconnection attempts separate from the processing thread. This helps to have a fast and realtime processing theard and ability to manage camera aquisition without affecting processing. Also slow processing does not block frame aquisition. 
+Separate camera acquisition thread keeps camera reads and camera reconnection attempts separate from the processing thread. This helps to have a fast and realtime processing theard and ability to manage camera aquisition without affecting processing. Also slow processing does not block frame aquisition. 
 A synchronized latest-frame buffer prevents old frames from accumulating when processing falls behind.
 
 The main thread performs all the feature selection, tracking and dispaly.
 
-The video recorder thread records video only when the object moves. 
+The video recorder thread records video only when the object moves and captures the movement until stop. Since recording is slow, I moved it into a seperate thread to 
 
 ## Desing features:
+1. Camera disconnnection/reconnection: The frame aquisition thread can handle camera diconnection and reconnection. This app is Linux based. 
 
 
 ## Clone on Linux
@@ -37,10 +38,12 @@ git clone https://github.com/FaroughMotamed/motion_track.git
 cd motion_track
 ```
 
+## Requirments: 
+A laptop or PC with Ubuntu 22.04 or Ubuntu 24.04.  
+A USB camera. If there is no USB camera, the app selects 
+the laptop's default camera.
+
 ## Run
-
-Supported systems: Ubuntu 22.04 and 24.04 with a graphical desktop.
-
 From the project directory:
 
 ```bash
@@ -49,7 +52,8 @@ bash build_linux.sh
 
 The script installs missing dependencies, builds, and launches the application. Internet access and sudo privileges are required when installing dependencies.
 
-Click around the target and press **Enter** to confirm. Press **R** to select again and **Esc** to cancel selection or exit the main display.
+Click around the target and press **Enter** to confirm. Press **R** to select again and **Esc** to cancel selection or exit the main display. 
+
 
 ## TO DO
 

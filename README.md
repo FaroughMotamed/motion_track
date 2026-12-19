@@ -13,11 +13,11 @@ Please see the video in the folder demo_video to have an understanding of how to
 - **Video Writer worker:** records video only when the object moves and captures the object movement until stop.
 
 Separate camera acquisition thread keeps camera reads and camera reconnection attempts separate from the processing thread. This helps to have a fast and realtime processing theard and ability to manage camera aquisition without affecting processing. Also slow processing does not block frame aquisition. 
-A synchronized latest-frame buffer prevents old frames from accumulating when processing falls behind.
+A synchronized latest-frame buffer prevents old frames from accumulating if processing falls behind.
 
 The main thread performs all the feature selection, tracking and dispaly.
 
-The video recorder thread records video only when the object moves and captures the movement until stop. Since recording is slow, I moved it into a seperate thread to 
+The video recorder thread records video only when the object moves and captures the movement until stop. Since recording is slow, I moved it into a seperate thread to allow so that slow recording does not block the processing thread. 
 
 ## Desing features:
 1. **Camera disconnnection/reconnection:** The frame aquisition thread can handle camera diconnection and reconnection. I moved it into a seperate thread so that frame aquituin does not slow down processing or if processing is slow, it dows not block frame aquisition.

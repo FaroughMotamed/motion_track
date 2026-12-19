@@ -20,7 +20,13 @@ The main thread performs all the feature selection, tracking and dispaly.
 The video recorder thread records video only when the object moves and captures the movement until stop. Since recording is slow, I moved it into a seperate thread to 
 
 ## Desing features:
-1. Camera disconnnection/reconnection: The frame aquisition thread can handle camera diconnection and reconnection. This app is Linux based. 
+1. **Camera disconnnection/reconnection:** The frame aquisition thread can handle camera diconnection and reconnection. I moved it into a seperate thread so that frame aquituin does not slow down processing or if processing is slow, it dows not block frame aquisition.
+
+2. **Object Tracking:** The main thread trackes the object using corner detection and sparse optical flow methods in OpenCV. It calulates the FPS, detects movement, and passes final annotated frames to the video recorder. 
+
+3. **Motion-triggerd video recorder:** The video recorder thread runs only when the object moves and records the full motion until the object stops. In order to capture the full motion, it constantly send frames into a buffer and once motion is detected, it pre-prends pre-motion frames to another buffer, adds the current coming frames and also appends some frames after the motion is stopped (0.5 sec duration before and after motion).
+
+4. **Proper shutdown:** If the user pressed ESC on keyboard, all the thread shutdown properly. The frame aquisition stops the camera and the recorder thread continues writing frames to disk until the video buffer is empty, and the display window closes at the end. 
 
 
 ## Clone on Linux
